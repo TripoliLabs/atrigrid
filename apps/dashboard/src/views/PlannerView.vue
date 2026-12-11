@@ -8,20 +8,25 @@
  * work is overwritten without them knowing.
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import AppIcon from '../components/AppIcon.vue';
 import LinkProfileChart from '../components/planner/LinkProfileChart.vue';
+import SunPanel from '../components/planner/SunPanel.vue';
 import PlannerMap, {
   type Ghost,
   type Hover,
   type MapLink,
 } from '../components/planner/PlannerMap.vue';
 import { useLocale } from '../composables/useLocale';
+import plannerAr from '../i18n/planner/ar';
+import plannerEn from '../i18n/planner/en';
 import { useTheme } from '../composables/usePrefs';
 import type { CoverageGrid } from '../lib/planner/coverage';
 import type { CoverageReply, CoverageRequest } from '../lib/planner/coverage.worker';
 import { eirpDbm } from '../lib/planner/link';
 import { analyzeLink, analyzePlan } from '../lib/planner/plan';
+import type { SolarReport } from '../lib/planner/solar';
 import { RELIEF_DARK, RELIEF_LIGHT, reliefGradient } from '../lib/planner/relief';
 import {
   adviseNode,
@@ -42,6 +47,7 @@ import {
   type RadioSettings,
   type Site,
   type SiteKind,
+  type SunVerdict,
   type Verdict,
 } from '../lib/planner/types';
 import {
@@ -58,6 +64,10 @@ const BUILDINGS_URL = '/planner-data/tripoli-buildings.geojson.gz';
 /** Lebanon's limit on radiated power in this band, dBm (TRA TRATS013). */
 const EIRP_LIMIT_DBM = 14;
 
+// The planner's words are not in the site's main bundle; add them before anything is drawn.
+const i18n = useI18n({ useScope: 'global' });
+i18n.mergeLocaleMessage('en', { planner: plannerEn });
+i18n.mergeLocaleMessage('ar', { planner: plannerAr });
 const { t, n } = useLocale();
 const { isDark } = useTheme();
 const route = useRoute();
@@ -450,6 +460,11 @@ const bestOf = computed(() => {
   for (const r of report.value?.nodes ?? []) out.set(r.node.id, r.best);
   return out;
 });
+const solarOf = computed(() => {
+  const out = new Map<string, SolarReport>();
+  for (const r of report.value?.nodes ?? []) out.set(r.node.id, r.solar);
+  return out;
+});
 const siteById = computed(() => new Map(data.value.sites.map((s) => [s.id, s])));
 
 const links = computed<MapLink[]>(() => {
@@ -638,12 +653,12 @@ const offers = computed<Offer[]>(() => {
     lon: node.lon,
     extra: { mount: 'ground', heightM: node.heightM },
     title: t('planner.suggest.nodeGhost', { n: n(index + 1) }),
-    detail: t('planner.suggest.nodeDetail', {
+    detail: `${t('planner.suggest.nodeDetail', {
       distance: distance(node.link.distanceM),
       gateway: siteById.value.get(node.link.gatewayId)?.name ?? '',
       sight: t(`planner.sight.${node.link.sight}`),
       spare: db(node.link.marginDb),
-    }),
+    })} ${sunLine(node.solar)}`,
   }));
 });
 
@@ -744,6 +759,15 @@ function setPlace(choice: string): void {
     });
 }
 
+/** Moves the selected node to an advised spot. A facing set by hand was for the old spot. */
+function takeMove(lat: number, lon: number): void {
+  const site = selected.value;
+  if (!site) return;
+  delete site.panel;
+  moveSite(site.id, lat, lon);
+  advice.value = null;
+}
+
 function adviseSelected(): void {
   const site = selected.value;
   if (!pack.value || site?.kind !== 'node') return;
@@ -756,6 +780,16 @@ const VERDICT_COLOR: Record<Verdict, string> = {
   weak: '#d98a00',
   none: '#d23b34',
 };
+const SUN_COLOR: Record<SunVerdict, string> = {
+  good: '#1f9d55',
+  marginal: '#d98a00',
+  poor: '#d23b34',
+};
+const sunLine = (solar: SolarReport): string =>
+  t('planner.sun.line', {
+    verdict: t(`planner.sun.verdict.${solar.verdict}`),
+    hours: n(solar.sunHours.winter, 1),
+  });
 const distance = (m: number): string =>
   m >= 1000
     ? t('planner.units.km', { value: n(m / 1000, 2) })
@@ -1124,6 +1158,15 @@ onBeforeUnmount(() => {
               <span class="block text-xs text-ink-2">{{ t(`planner.verdict.${v}`) }}</span>
             </li>
           </ul>
+          <p v-if="nodes.length" class="mt-2 text-sm text-ink-2">
+            {{
+              t('planner.sun.summary', {
+                good: n(report.sun.good),
+                marginal: n(report.sun.marginal),
+                poor: n(report.sun.poor),
+              })
+            }}
+          </p>
         </section>
 
         <!-- every site -->
@@ -1165,6 +1208,17 @@ onBeforeUnmount(() => {
                   "
                 />
                 <span class="min-w-0 flex-1 truncate">{{ site.name }}</span>
+                <span
+                  v-if="solarOf.get(site.id) && solarOf.get(site.id)!.verdict !== 'good'"
+                  class="shrink-0"
+                  :style="{ color: SUN_COLOR[solarOf.get(site.id)!.verdict] }"
+                  :title="t(`planner.sun.verdict.${solarOf.get(site.id)!.verdict}`)"
+                >
+                  <AppIcon name="sun" />
+                  <span class="sr-only">
+                    {{ t(`planner.sun.verdict.${solarOf.get(site.id)!.verdict}`) }}
+                  </span>
+                </span>
                 <span v-if="site.kind === 'node'" class="shrink-0 text-ink-2">
                   {{
                     verdicts[site.id]
@@ -1257,6 +1311,9 @@ onBeforeUnmount(() => {
                     reachable: n(suggestion.result.reachable),
                   })
                 }}
+                <template v-if="suggestion.result.shaded">
+                  {{ t('planner.suggest.shaded', { count: n(suggestion.result.shaded) }) }}
+                </template>
               </template>
               {{ t('planner.suggest.searched') }}
             </p>
@@ -1341,6 +1398,7 @@ onBeforeUnmount(() => {
           <summary class="planner-heading cursor-pointer">{{ t('planner.about.title') }}</summary>
           <p class="mt-2 text-sm text-ink-2">{{ t('planner.about.model') }}</p>
           <p class="mt-2 text-sm text-ink-2">{{ t('planner.about.limits') }}</p>
+          <p class="mt-2 text-sm text-ink-2">{{ t('planner.about.sun') }}</p>
           <template v-if="pack">
             <h3 class="mt-4 text-sm font-semibold">
               {{ t('planner.about.sources', { date: pack.header.created }) }}
@@ -1722,6 +1780,13 @@ onBeforeUnmount(() => {
                   </button>
                 </li>
               </ul>
+              <SunPanel
+                v-if="solarOf.get(selected.id)"
+                v-model:panel="selected.panel"
+                :report="solarOf.get(selected.id)!"
+                :lat="selected.lat"
+                :editable="editable"
+              />
               <button
                 v-if="gateways.length"
                 type="button"
@@ -1734,12 +1799,17 @@ onBeforeUnmount(() => {
                 <p v-if="advice.raiseToM !== null">
                   {{ t('planner.advice.raise', { height: metres(advice.raiseToM) }) }}
                 </p>
-                <p v-if="advice.moves.length === 0 && advice.raiseToM === null">
+                <p v-if="advice.roofSun">
+                  {{ t('planner.advice.roofSun', { sun: sunLine(advice.roofSun) }) }}
+                </p>
+                <p v-if="advice.moves.length === 0 && advice.raiseToM === null && !advice.roofSun">
                   {{
                     t(
-                      advice.current?.verdict === 'good'
-                        ? 'planner.advice.alreadyGood'
-                        : 'planner.advice.nothing',
+                      advice.current?.verdict !== 'good'
+                        ? 'planner.advice.nothing'
+                        : advice.sun.verdict === 'good'
+                          ? 'planner.advice.alreadyGood'
+                          : 'planner.advice.noSun',
                     )
                   }}
                 </p>
@@ -1757,6 +1827,7 @@ onBeforeUnmount(() => {
                           spare: db(m.link.marginDb),
                         })
                       }}
+                      <span class="block text-ink-2">{{ sunLine(m.solar) }}</span>
                     </span>
                     <span class="flex shrink-0 gap-3">
                       <button type="button" class="link" @click="mapRef?.flyTo(m.lat, m.lon)">
@@ -1766,7 +1837,7 @@ onBeforeUnmount(() => {
                         v-if="editable"
                         type="button"
                         class="link"
-                        @click="(moveSite(selected.id, m.lat, m.lon), (advice = null))"
+                        @click="takeMove(m.lat, m.lon)"
                       >
                         {{ t('planner.advice.take') }}
                       </button>

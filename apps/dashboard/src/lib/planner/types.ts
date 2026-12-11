@@ -18,7 +18,20 @@ export interface Site {
   heightM: number;
   mount: Mount;
   note?: string;
+  /** A node's solar panel, when its facing is fixed by hand. Unset: the best facing is assumed. */
+  panel?: PanelFacing;
 }
+
+/** Which way a solar panel faces. */
+export interface PanelFacing {
+  /** Compass bearing the panel faces, degrees clockwise from north: 180 is south. */
+  azimuthDeg: number;
+  /** Lean from flat, degrees: 0 lies flat, 90 stands upright. */
+  tiltDeg: number;
+}
+
+/** Does the panel collect enough in the darkest month? */
+export type SunVerdict = 'good' | 'marginal' | 'poor';
 
 export interface RadioSettings {
   freqMHz: number;
