@@ -29,6 +29,13 @@ export const PlannerSiteSchema = z.strictObject({
   heightM: z.number().min(0).max(300),
   mount: z.enum(['ground', 'roof']),
   note: z.string().max(500).optional(),
+  /** A node's solar panel, when its facing is fixed by hand: bearing from north, lean from flat. */
+  panel: z
+    .strictObject({
+      azimuthDeg: z.number().min(0).max(360),
+      tiltDeg: z.number().min(0).max(90),
+    })
+    .optional(),
 });
 export type PlannerSite = z.infer<typeof PlannerSiteSchema>;
 

@@ -25,6 +25,11 @@ import {
   analyzePlan,
 } from "../../apps/dashboard/src/lib/planner/plan.ts";
 import {
+  compassPoint,
+  type SolarReport,
+  solarFor,
+} from "../../apps/dashboard/src/lib/planner/solar.ts";
+import {
   adviseNode,
   suggestGateways,
   suggestNodes,
@@ -45,18 +50,24 @@ const HELP = `Gateway planner
 
   plans                                  list saved plans
   show <plan>                            a plan's sites and radio settings
-  analyze <plan>                         every node against every gateway
+  analyze <plan>                         every node against every gateway, and its sun
+  sun <plan> <node>                      sun on a node's solar panel: hours, best facing, month by month
   link <plan> <gateway> <node>           one link in detail
   suggest-gateways <plan> [--count 3] [--area S,W,N,E] [--mast 3] [--apply]
                                          best rooftops for gateways
-  suggest-nodes <plan> [--count 5] [--spacing 500] [--area S,W,N,E] [--apply]
+  suggest-nodes <plan> [--count 5] [--spacing 500] [--area S,W,N,E] [--no-sun] [--apply]
+                                         new node sites with a good link and enough sun
   suggest-node <plan> <node> [--radius 80] [--apply]
                                          a better spot or height for a node
-  point <lat> <lon>                      ground and building height at a point
+  point <lat> <lon> [--height m] [--mount ground|roof]
+                                         ground and building height at a point, and the sun there
   create <name> [--from file.json] [--public]
   add <plan> <gateway|node> <name> <lat> <lon> [--height m] [--mount ground|roof] [--note text]
   move <plan> <site> <lat> <lon>
   set <plan> <site> [--height m] [--mount ground|roof] [--name text] [--note text]
+                    [--panel bearing,tilt | --panel best]
+                                         --panel fixes a node's solar panel: degrees from north,
+                                         degrees from flat
   remove <plan> <site>
   radio <plan> [--node-tx dBm] [--gateway-tx dBm] [--node-gain dBi] [--gateway-gain dBi]
                [--cable dB] [--margin dB] [--clutter dB]
@@ -260,6 +271,28 @@ function table(rows: string[][]): string {
     .join("\n");
 }
 
+const SUN = {
+  good: "ENOUGH",
+  marginal: "BARELY",
+  poor: "TOO LITTLE",
+} as const;
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+
+function facingWords(f: { azimuthDeg: number; tiltDeg: number }): string {
+  return f.tiltDeg === 0
+    ? "flat"
+    : `${compassPoint(f.azimuthDeg).toUpperCase()} ${f.azimuthDeg.toFixed(0)} deg, leaning ${f.tiltDeg.toFixed(0)} deg from flat`;
+}
+
+function sunLine(sun: SolarReport): string {
+  return (
+    `sun ${SUN[sun.verdict]}: ${sun.sunHours.winter.toFixed(1)} h of direct sun a day in December ` +
+    `(of ${sun.dayHours.winter.toFixed(1)} h), ${sun.darkestWh.toFixed(1)} Wh a day in ` +
+    `${MONTHS[sun.darkestMonth]} against ${sun.needWh.toFixed(1)} Wh used, ` +
+    `panel ${sun.fixed ? "set" : "best"} ${facingWords(sun.facing)}`
+  );
+}
+
 function linkLine(link: LinkResult): string {
   const sf = link.spreadingFactor ? `SF${link.spreadingFactor}` : "none";
   return (
@@ -284,6 +317,8 @@ async function main(): Promise<void> {
       area: { type: "string" },
       mast: { type: "string" },
       radius: { type: "string" },
+      sun: { type: "boolean", default: true },
+      panel: { type: "string" },
       from: { type: "string" },
       height: { type: "string" },
       mount: { type: "string" },
@@ -396,10 +431,14 @@ async function main(): Promise<void> {
         n.best ? `${n.best.marginDb.toFixed(0)} dB` : "",
         n.best?.spreadingFactor ? `SF${n.best.spreadingFactor}` : "",
         String(n.goodGateways),
+        SUN[n.solar.verdict],
+        `${n.solar.sunHours.winter.toFixed(1)} h`,
+        facingWords(n.solar.facing),
       ]);
       const c = report.counts;
       out(
-        `${plan.name}: ${c.good} good, ${c.weak} weak, ${c.none + c.unserved} without a link\n\n` +
+        `${plan.name}: ${c.good} good, ${c.weak} weak, ${c.none + c.unserved} without a link\n` +
+          `Sun on the panels: ${report.sun.good} enough, ${report.sun.marginal} barely enough, ${report.sun.poor} too little\n\n` +
           (rows.length === 0
             ? "No nodes in the plan."
             : table([
@@ -413,11 +452,51 @@ async function main(): Promise<void> {
                   "SPARE",
                   "SETTING",
                   "GOOD GATEWAYS",
+                  "SUN",
+                  "DEC SUN",
+                  "PANEL",
                 ],
                 ...rows,
               ])),
-        { name: plan.name, counts: c, nodes: report.nodes },
+        { name: plan.name, counts: c, sun: report.sun, nodes: report.nodes },
       );
+      return;
+    }
+
+    case "sun": {
+      const [plan, pack] = await Promise.all([
+        loadPlan(args[0]),
+        loadPack(opt.pack),
+      ]);
+      const node = findSite(plan.data, args[1], "node");
+      const sun = solarFor(pack, node);
+      const lines = [
+        node.name,
+        sunLine(sun),
+        `Direct sun a day: ${sun.sunHours.winter.toFixed(1)} h in December, ` +
+          `${sun.sunHours.equinox.toFixed(1)} h in March, ${sun.sunHours.summer.toFixed(1)} h in June. ` +
+          `${(sun.openSky * 100).toFixed(0)}% of the sky is open.`,
+      ];
+      if (sun.fixed && sun.bestDarkestWh > sun.darkestWh * 1.05)
+        lines.push(
+          `Best facing here: ${facingWords(sun.best)}, for ${sun.bestDarkestWh.toFixed(1)} Wh a day.`,
+        );
+      if (sun.verdict !== "good")
+        lines.push(
+          sun.slowerIntervalS
+            ? `A reading every ${sun.slowerIntervalS / 60} minutes instead of every 5 would leave enough in reserve.`
+            : "Even one reading an hour would not leave enough in reserve.",
+        );
+      lines.push(
+        "",
+        table([
+          ["", ...MONTHS],
+          ["Wh a day", ...sun.harvestWh.map((v) => v.toFixed(1))],
+        ]),
+      );
+      if (sun.outside)
+        lines.push("", "Warning: the node lies outside the terrain data.");
+      out(lines.join("\n"), sun);
       return;
     }
 
@@ -454,13 +533,24 @@ async function main(): Promise<void> {
         inside,
         groundM: inside ? Number(pack.groundAt(lat, lon).toFixed(1)) : null,
         buildingM: inside ? pack.buildingAt(lat, lon) : null,
+        sun: inside
+          ? solarFor(pack, {
+              lat,
+              lon,
+              heightM: opt.height ? number(opt.height, "--height") : 3,
+              mount: mount() ?? "ground",
+            })
+          : null,
       };
       out(
         inside
           ? `Ground ${data.groundM} m above sea level; ` +
               (data.buildingM
                 ? `a building ${data.buildingM} m tall stands here.`
-                : "no building here.")
+                : "no building here.") +
+              (data.sun
+                ? `\nA panel ${opt.height ?? 3} m above the ${mount() ?? "ground"}: ${sunLine(data.sun)}`
+                : "")
           : "That point is outside the terrain data.",
         data,
       );
@@ -546,6 +636,7 @@ async function main(): Promise<void> {
         count: opt.count ? number(opt.count, "--count") : 5,
         spacingM: opt.spacing ? number(opt.spacing, "--spacing") : undefined,
         area,
+        sun: opt.sun,
       });
       if (opt.apply) {
         for (const s of result.suggestions) {
@@ -565,12 +656,27 @@ async function main(): Promise<void> {
       out(
         (plan.data.sites.some((s) => s.kind === "gateway")
           ? `Tried ${result.candidates} street spots; ${result.reachable} have a good link. ` +
-            `Sites are at least ${result.spacingM} m from every other node.\n\n`
+            `Sites are at least ${result.spacingM} m from every other node.` +
+            (result.shaded
+              ? ` ${result.shaded} were passed over: too little sun for the solar panel.`
+              : "") +
+            "\n\n"
           : "The plan has no gateway. Add one first.\n\n") +
           (result.suggestions.length === 0
             ? "No street spot qualifies."
             : table([
-                ["#", "LAT", "LON", "GATEWAY", "DISTANCE", "PATH", "SPARE"],
+                [
+                  "#",
+                  "LAT",
+                  "LON",
+                  "GATEWAY",
+                  "DISTANCE",
+                  "PATH",
+                  "SPARE",
+                  "SUN",
+                  "DEC SUN",
+                  "PANEL",
+                ],
                 ...result.suggestions.map((s, i) => [
                   String(i + 1),
                   s.lat.toFixed(5),
@@ -579,6 +685,9 @@ async function main(): Promise<void> {
                   `${Math.round(s.link.distanceM)} m`,
                   s.link.sight,
                   `${s.link.marginDb.toFixed(0)} dB`,
+                  SUN[s.solar.verdict],
+                  `${s.solar.sunHours.winter.toFixed(1)} h`,
+                  facingWords(s.solar.facing),
                 ]),
               ])) +
           (opt.apply
@@ -606,7 +715,12 @@ async function main(): Promise<void> {
         advice.current
           ? `As placed: ${linkLine(advice.current)}`
           : "The plan has no gateway yet.",
+        `As placed: ${sunLine(advice.sun)}`,
       ];
+      if (advice.roofSun)
+        lines.push(
+          `On the roof of the building here: ${sunLine(advice.roofSun)}`,
+        );
       if (advice.raiseToM !== null)
         lines.push(
           `Raising it to ${advice.raiseToM} m at the same spot gives a good link.`,
@@ -615,13 +729,15 @@ async function main(): Promise<void> {
         lines.push("", "Better spots nearby:");
         lines.push(
           table([
-            ["LAT", "LON", "MOVE", "LINK", "SPARE"],
+            ["LAT", "LON", "MOVE", "LINK", "SPARE", "SUN", "DEC SUN"],
             ...advice.moves.map((m) => [
               m.lat.toFixed(5),
               m.lon.toFixed(5),
               km(m.movedM),
               VERDICT[m.link.verdict],
               `${m.link.marginDb.toFixed(0)} dB`,
+              SUN[m.solar.verdict],
+              `${m.solar.sunHours.winter.toFixed(1)} h`,
             ]),
           ]),
         );
@@ -637,6 +753,8 @@ async function main(): Promise<void> {
       if (opt.apply && advice.moves[0]) {
         node.lat = Number(advice.moves[0].lat.toFixed(6));
         node.lon = Number(advice.moves[0].lon.toFixed(6));
+        // A facing set by hand was for the old spot.
+        delete node.panel;
         await savePlan(plan);
         lines.push("", `Moved ${node.name} to the first spot.`);
       }
@@ -698,6 +816,21 @@ async function main(): Promise<void> {
         if (m) site.mount = m;
         if (opt.name) site.name = opt.name;
         if (opt.note !== undefined) site.note = opt.note || undefined;
+        if (opt.panel === "best") delete site.panel;
+        else if (opt.panel !== undefined) {
+          if (site.kind !== "node")
+            throw new Fail("Only a node has a solar panel.");
+          const [azimuthDeg, tiltDeg] = opt.panel
+            .split(",")
+            .map((v) => number(v, "--panel"));
+          if (
+            !(azimuthDeg >= 0 && azimuthDeg <= 360 && tiltDeg >= 0 && tiltDeg <= 90)
+          )
+            throw new Fail(
+              "--panel takes bearing,tilt: 0 to 360 degrees from north, 0 to 90 from flat.",
+            );
+          site.panel = { azimuthDeg, tiltDeg };
+        }
       }
       await savePlan(plan);
       out(

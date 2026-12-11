@@ -3,9 +3,10 @@
  *
  * Gateways: try the highest rooftops as sites and pick, one at a time, the
  * site that reaches the most places not reached yet.
- * Nodes: look around a node that has a poor link for a spot nearby, or a
- * mounting height, that has a good one. Or propose new node sites: street
- * points with a good link, spread out from the gateways at a set spacing.
+ * Nodes: look around a node that has a poor link or too little sun for a spot
+ * nearby, or a mounting height, that does better. Or propose new node sites:
+ * street points with a good link and enough sun on the solar panel, spread
+ * out from the gateways at a set spacing.
  *
  * The same plan and the same area always give the same answer. Areas are
  * lined up on a fixed grid first, so a slightly different view of the map
@@ -18,6 +19,7 @@
 import { analyzePath, linkBudget } from './link.ts';
 import { analyzeLink, betterLink } from './plan.ts';
 import { metresPerDegree } from './radio.ts';
+import { type SolarReport, solarFor, sunRank } from './solar.ts';
 import type { TerrainPack } from './terrain.ts';
 import type { LinkResult, PlanData, RadioSettings, Site, Verdict } from './types.ts';
 
@@ -303,6 +305,8 @@ export interface NodeSuggestOptions {
   heightM?: number;
   /** One street point tried per square of this size, metres. */
   candidateSpacingM?: number;
+  /** Set to false to judge by the link alone and leave the sun out. */
+  sun?: boolean;
 }
 
 export interface NodeSuggestion {
@@ -314,20 +318,27 @@ export interface NodeSuggestion {
   link: LinkResult;
   /** Distance to the nearest other node, new or existing; null if it is the only one. */
   nearestNodeM: number | null;
+  /** Sun on its panel, facing the best way. Never poor, unless the sun was left out. */
+  solar: SolarReport;
 }
 
 export interface NodeSuggestResult {
   /** Street points tried, and how many of them have a good link. */
   candidates: number;
   reachable: number;
+  /** Spots passed over because their panel would get too little sun. */
+  shaded: number;
   spacingM: number;
   area: Area;
   suggestions: NodeSuggestion[];
 }
 
 /**
- * New node sites: street points with a good link to a gateway, at least
- * `spacingM` from every other node, picked outwards from the gateways.
+ * New node sites: street points with a good link to a gateway and enough sun
+ * on the panel, at least `spacingM` from every other node, picked outwards
+ * from the gateways. Spots with good sun are taken first; spots where the sun
+ * only just covers the need fill what is left. A spot with too little is
+ * never proposed.
  *
  * This spreads nodes evenly over what the gateways reach. It knows nothing of
  * traffic, industry or where people live; which streets matter is for people
@@ -346,7 +357,7 @@ export function suggestNodes(
     options.area ?? (gateways.length ? around(gateways, 2500) : undefined),
   );
   if (gateways.length === 0)
-    return { candidates: 0, reachable: 0, spacingM, area, suggestions: [] };
+    return { candidates: 0, reachable: 0, shaded: 0, spacingM, area, suggestions: [] };
 
   const per = metresPerDegree((area.south + area.north) / 2);
   const apart = (a: Point, b: Point): number =>
@@ -379,31 +390,55 @@ export function suggestNodes(
 
   const placed: Point[] = plan.sites.filter((s) => s.kind === 'node');
   const suggestions: NodeSuggestion[] = [];
-  for (const candidate of good) {
-    if (suggestions.length >= options.count) break;
-    const nearest = placed.length
-      ? Math.min(...placed.map((p) => apart(p, candidate.point)))
-      : null;
-    if (nearest !== null && nearest < spacingM) continue;
-    suggestions.push({
-      ...candidate.point,
-      mount: 'ground',
-      heightM,
-      link: candidate.link,
-      nearestNodeM: nearest,
-    });
-    placed.push(candidate.point);
+  const useSun = options.sun !== false;
+  const shaded = new Set<Point>();
+  const nearestTo = (point: Point): number | null =>
+    placed.length ? Math.min(...placed.map((p) => apart(p, point))) : null;
+  // First round: good sun only. Second: spots the first left free, where the sun just covers the need.
+  for (const wanted of useSun ? (['good', 'marginal'] as const) : ([null] as const)) {
+    for (const candidate of good) {
+      if (suggestions.length >= options.count) break;
+      if (shaded.has(candidate.point)) continue;
+      const nearest = nearestTo(candidate.point);
+      if (nearest !== null && nearest < spacingM) continue;
+      const solar = solarFor(pack, { ...candidate.point, heightM, mount: 'ground' });
+      if (wanted && solar.verdict === 'poor') shaded.add(candidate.point);
+      if (wanted && solar.verdict !== wanted) continue;
+      suggestions.push({
+        ...candidate.point,
+        mount: 'ground',
+        heightM,
+        link: candidate.link,
+        nearestNodeM: nearest,
+        solar,
+      });
+      placed.push(candidate.point);
+    }
   }
-  return { candidates: points.length, reachable: good.length, spacingM, area, suggestions };
+  return {
+    candidates: points.length,
+    reachable: good.length,
+    shaded: shaded.size,
+    spacingM,
+    area,
+    suggestions,
+  };
 }
 
 export interface NodeAdvice {
   /** The node's best link as placed. Null if the plan has no gateway. */
   current: LinkResult | null;
+  /** Sun on the node's panel as placed. */
+  sun: SolarReport;
   /** Better spots nearby, best first. Empty if none beats the current one. */
-  moves: { lat: number; lon: number; movedM: number; link: LinkResult }[];
+  moves: { lat: number; lon: number; movedM: number; link: LinkResult; solar: SolarReport }[];
   /** The lowest mounting height at the current spot that gives a good link, if any up to 15 m. */
   raiseToM: number | null;
+  /**
+   * Where the sun is short and the spot is on a building: what the panel would
+   * get on that roof, if that is better.
+   */
+  roofSun: SolarReport | null;
 }
 
 const RANK: Record<Verdict, number> = { good: 2, weak: 1, none: 0 };
@@ -422,7 +457,11 @@ function bestLink(
   return best;
 }
 
-/** For one node: is there a better spot within `radiusM`, or a height that fixes it? */
+/**
+ * For one node: is there a better spot within `radiusM`, or a height that fixes it?
+ * A spot is better when its link or its sun is better and the other is no worse.
+ * A node with no working link may trade some sun for one, but never down to too little.
+ */
 export function adviseNode(
   pack: TerrainPack,
   plan: PlanData,
@@ -434,11 +473,16 @@ export function adviseNode(
   if (!node) throw new Error(`no node "${nodeId}" in the plan`);
   const gateways = plan.sites.filter((s) => s.kind === 'gateway');
   const current = bestLink(pack, gateways, node, plan.radio);
-  if (!current) return { current, moves: [], raiseToM: null };
+  const sun = solarFor(pack, node);
+  const sunNow = sunRank(sun.verdict);
+  const linkNow = current ? RANK[current.verdict] : 0;
+  // The panel keeps the facing set on it only where it stands now.
+  const free = { ...node, panel: undefined };
 
   const per = metresPerDegree(node.lat);
   const moves: NodeAdvice['moves'] = [];
-  const n = Math.floor(radiusM / stepM);
+  // Without a gateway there is no link to compare, so no spot to propose.
+  const n = current ? Math.floor(radiusM / stepM) : -1;
   for (let i = -n; i <= n; i++) {
     for (let j = -n; j <= n; j++) {
       if (i === 0 && j === 0) continue;
@@ -449,21 +493,38 @@ export function adviseNode(
       // A node fixed at street level cannot stand inside a building.
       if (node.mount === 'ground' && pack.buildingAt(lat, lon) > 0) continue;
       const link = bestLink(pack, gateways, { ...node, lat, lon }, plan.radio);
-      if (!link) continue;
+      const linkRank = link ? RANK[link.verdict] : 0;
+      if (linkRank < linkNow) continue;
+      const stronger =
+        linkRank > linkNow || (!!link && !!current && link.marginDb > current.marginDb + 3);
+      const solar = solarFor(pack, { ...free, lat, lon });
+      const sunThere = sunRank(solar.verdict);
       const better =
-        RANK[link.verdict] > RANK[current.verdict] ||
-        (RANK[link.verdict] === RANK[current.verdict] && link.marginDb > current.marginDb + 3);
-      if (better) moves.push({ lat, lon, movedM, link });
+        sunThere >= sunNow
+          ? stronger || sunThere > sunNow
+          : linkRank > linkNow && linkNow === 0 && sunThere > 0;
+      if (better && link) moves.push({ lat, lon, movedM, link, solar });
     }
   }
-  moves.sort((a, b) =>
-    RANK[a.link.verdict] !== RANK[b.link.verdict]
-      ? RANK[b.link.verdict] - RANK[a.link.verdict]
-      : b.link.marginDb - b.movedM / 10 - (a.link.marginDb - a.movedM / 10),
-  );
+  const worth = (m: NodeAdvice['moves'][number]): number =>
+    Math.min(RANK[m.link.verdict], sunRank(m.solar.verdict)) * 1000 +
+    (RANK[m.link.verdict] + sunRank(m.solar.verdict)) * 100 +
+    m.link.marginDb -
+    m.movedM / 10;
+  moves.sort((a, b) => worth(b) - worth(a));
+
+  let roofSun: SolarReport | null = null;
+  if (
+    sun.verdict !== 'good' &&
+    node.mount === 'ground' &&
+    pack.buildingAt(node.lat, node.lon) > 0
+  ) {
+    const onRoof = solarFor(pack, { ...free, mount: 'roof', heightM: 1 });
+    if (sunRank(onRoof.verdict) > sunNow) roofSun = onRoof;
+  }
 
   let raiseToM: number | null = null;
-  if (current.verdict !== 'good') {
+  if (current && current.verdict !== 'good') {
     for (let h = Math.ceil(node.heightM) + 1; h <= 15; h++) {
       if (bestLink(pack, gateways, { ...node, heightM: h }, plan.radio)?.verdict === 'good') {
         raiseToM = h;
@@ -471,5 +532,5 @@ export function adviseNode(
       }
     }
   }
-  return { current, moves: moves.slice(0, 5), raiseToM };
+  return { current, sun, moves: moves.slice(0, 5), raiseToM, roofSun };
 }

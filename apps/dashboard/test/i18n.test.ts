@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import ar from '../src/i18n/ar';
 import en from '../src/i18n/en';
+import plannerAr from '../src/i18n/planner/ar';
+import plannerEn from '../src/i18n/planner/en';
 import { AQI_CATEGORIES } from '../src/lib/aqi';
 import { METRIC_ORDER } from '../src/lib/metrics';
 
@@ -15,8 +17,9 @@ function flatten(tree: Tree, prefix = ''): Record<string, string> {
   }, {});
 }
 
-const english = flatten(en);
-const arabic = flatten(ar);
+// The planner's words are a separate file per language, merged in by its page.
+const english = flatten({ ...en, planner: plannerEn });
+const arabic = flatten({ ...ar, planner: plannerAr });
 // English may repeat a placeholder across its singular and plural forms.
 const placeholders = (text: string): string[] =>
   [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();

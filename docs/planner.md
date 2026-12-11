@@ -2,7 +2,9 @@
 
 A map tool for deciding where gateways and nodes go. You place them, and it tells you
 which links should work, judged from the ground and the buildings between the two
-antennas. It can also propose gateway sites and better spots for a node.
+antennas. For every node it also tells you whether its solar panel gets enough sun
+there, and which way to face it. It can propose gateway sites and better spots for a
+node.
 
 It lives at `/planner` on the website. It is not in the navigation: it is a working
 tool for the team.
@@ -82,6 +84,12 @@ command-line tool reads it from there.
 - **A node's colour** is its best link: green good, amber weak, red none.
 - **Select a node** to see its link to every gateway. The strip under the map opens
   into a cross-section of the path; it stays open or closed as you left it.
+- **Sun on the solar panel**, in a node's panel: enough, barely enough or too little;
+  the hours of direct sun a day in December; which way to face the panel and how far
+  to lean it; a picture of the skyline with the sun's path across it; and what the
+  panel collects each month against what the node uses. A node short of sun carries a
+  small sun mark in the list. **Panel facing** can be left at the best one for the
+  spot, or set by hand when the mounting leaves no choice (a wall, a railing).
 - **Select a gateway** and press "Show coverage" for a map of where a node at street
   level would have a link.
 - **Remove** a site with the cross in the list, the button in its panel, or the Delete
@@ -108,10 +116,13 @@ command-line tool reads it from there.
   looks within 2.5 km of them and picks the roofs that reach the most nodes. With no
   nodes yet it judges street points in the part of the map you are looking at. Each
   further suggestion is the roof that adds the most to the ones before it.
-- **Nodes** needs at least one gateway. It finds street spots with a good link, at
+- **Nodes** needs at least one gateway. It finds street spots with a good link and
+  enough sun on the panel, at
   least the chosen distance apart (500 m unless changed) and at least 100 m from a
   gateway, starting near the gateways and working outwards. It spreads nodes evenly
-  over what the gateways reach. It knows nothing of traffic or industry: which
+  over what the gateways reach. Spots with enough sun are taken first, spots with
+  barely enough fill what is left, and a spot with too little is never proposed; the
+  answer says how many were passed over for that. It knows nothing of traffic or industry: which
   streets matter is for people to decide.
 - **Add one, several, or all.** Adding a suggestion leaves the others in place.
 - **The same plan and the same area give the same answer every time.** The dashed
@@ -119,7 +130,11 @@ command-line tool reads it from there.
   that area follows the map view, lined up on a 600 m grid, so a small pan or zoom
   does not change the answer but a different part of the city does.
 - **Find a better spot**, on a node, looks within 80 m for a place with a better link
-  and tells you if raising the antenna (up to 15 m) would fix it.
+  or more sun, the other being no worse, and tells you if raising the antenna (up to
+  15 m) would fix the link. A node with no link at all may give up some sun for one,
+  but never down to too little. If the node hangs low on a building and is short of
+  sun, it says what the panel would get on that building's roof.
+- **Gateways are not judged for sun.** They run from the mains.
 
 A suggestion is a place to go and look at. It does not know who owns the roof, whether
 there is power, or whether you can get up there.
@@ -153,12 +168,53 @@ datasheet, for both directions; the gateway's radio is a little better.
 Buildings within 12 m of either antenna are left out, because the antenna is fixed to
 one of them.
 
+### Sun on the solar panel
+
+For each node:
+
+1. **The skyline.** From the panel's position, look out in 72 directions, as far as
+   8 km, and note how high the ground and the buildings stand against the sky. As for
+   radio, buildings within 12 m are left out.
+2. **The sun's path.** One typical day for each month, in 15-minute steps. In December
+   the sun at noon stands 32° above the horizon in Tripoli, in June 79°. So a building
+   to the south that hides the sun all winter may hide none of it in summer.
+3. **The light.** Tripoli's long-term sunshine for each month (PVGIS-SARAH3, 2005 to
+   2023), which already includes clouds and haze, split into direct and scattered
+   light. Direct light counts only while the sun is above the skyline. Scattered light
+   counts in proportion to the open sky.
+4. **The best facing.** The bearing and the lean that collect the most in the
+   **darkest month**. Summer always brings plenty; winter decides whether the node
+   lasts the year. On open ground that is due south, leaning 50° from flat. Where
+   something blocks the south, the panel turns to the open side, or lies flatter to
+   take in more of the sky.
+5. **The verdict.** What the panel collects per day in its darkest month, against what
+   the node uses.
+   - Enough: at least 1.5 times the need. The darkest December of 2005 to 2023 had 73%
+     of the average, so this covers a bad year.
+   - Barely enough: at least the need.
+   - Too little: less. The answer then says which slower rhythm of readings (every 10,
+     15, 30 or 60 minutes) would be enough.
+
+The power figures are **estimates, not measurements**: a 2 W panel of which 65% reaches
+the battery (the TP4056 charger holds the panel off its best voltage; heat; dust), and
+a node that uses 2.7 Wh a day at a reading every 5 minutes (about 32 J per reading for
+the PMS7003's fan and the ESP32 over 35 seconds, and 4 mW asleep). They live in
+`DEFAULT_POWER` in `apps/dashboard/src/lib/planner/solar.ts`. Measure a real node and
+replace them.
+
+A node placed on a building at "a floor" is treated as hanging on that building's
+outside: put the pin on the side where it hangs, within 12 m of the edge. A pin in the
+middle of a large building at a low height is walled in on all sides and gets no sun.
+
 ### What it does not know
 
 - Reflections between buildings, which often help in streets.
 - Trees, walls, balconies, water tanks, the inside of buildings.
 - Roof shapes: each building is a flat block of one height.
 - Interference from other transmitters.
+- For the sun: trees, awnings, a balcony above the panel, water tanks on the same
+  roof, and the mountains east of the area covered (they cost a little early-morning
+  sun).
 
 ## The data
 
@@ -169,6 +225,7 @@ one of them.
 | Average building height | GHSL GHS-BUILT-H R2023A | 100 m squares, 2018 | CC BY 4.0 |
 | Tagged heights and floors | OpenStreetMap | 236 buildings | ODbL |
 | Buildings the atlas lacks | OpenStreetMap | 121 buildings, fetched 29 Nov 2026 | ODbL |
+| Monthly sunshine | PVGIS-SARAH3, European Commission JRC | 2005 to 2023, at 34.44 N 35.83 E | Free with attribution |
 
 The area covered is 34.37 to 34.48 N, 35.78 to 35.92 E: Tripoli, Mina, and the hills
 east and south of the city.
@@ -235,12 +292,13 @@ node scripts/planner/cli.mts help
 |---|---|
 | `plans` | Lists saved plans |
 | `show <plan>` | Sites and radio settings |
-| `analyze <plan>` | Every node against every gateway |
+| `analyze <plan>` | Every node against every gateway, and its sun |
+| `sun <plan> <node>` | Sun on a node's panel: hours, best facing, month by month |
 | `link <plan> <gateway> <node>` | One link in detail |
 | `suggest-gateways <plan> [--count 3] [--area S,W,N,E] [--apply]` | Best rooftops |
-| `suggest-nodes <plan> [--count 5] [--spacing 500] [--apply]` | New node sites with a good link, spaced apart |
+| `suggest-nodes <plan> [--count 5] [--spacing 500] [--no-sun] [--apply]` | New node sites with a good link and enough sun, spaced apart |
 | `suggest-node <plan> <node> [--apply]` | A better spot or height |
-| `point <lat> <lon>` | Ground and building height there |
+| `point <lat> <lon> [--height m] [--mount ground\|roof]` | Ground and building height there, and the sun on a panel |
 | `add`, `move`, `set`, `remove`, `radio` | Change a plan |
 | `create`, `export`, `delete` | Manage plans |
 
@@ -265,4 +323,6 @@ plan in between, the command fails and says so.
 - Sign in with a GitHub account instead of a pasted key. This needs a GitHub OAuth app
   to be registered for the site. Keys would stay for tools.
 - Calibrate the clutter allowance from the walk test (issue #73).
+- Measure what a node really draws and what the panel really delivers, and replace
+  the power estimates.
 - A second terrain file if the network grows beyond the area covered.

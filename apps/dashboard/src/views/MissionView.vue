@@ -10,6 +10,7 @@ import AppIcon from '../components/AppIcon.vue';
 import GatewayScroll from '../components/GatewayScroll.vue';
 import GridMap from '../components/GridMap.vue';
 import NodeScroll from '../components/NodeScroll.vue';
+import OpenSource from '../components/OpenSource.vue';
 import PlacesStory from '../components/PlacesStory.vue';
 import MissionStatement from '../components/MissionStatement.vue';
 import FamilyTree from '../components/FamilyTree.vue';
@@ -20,8 +21,6 @@ import { useLocale } from '../composables/useLocale';
 const { t, n } = useLocale();
 /** Which stage of the hero map's build is playing (0 = not started). */
 const mapStage = ref(0);
-
-const REPO = 'https://github.com/TripoliLabs/atrigrid';
 
 const principles = ['open', 'outages', 'city'] as const;
 const layers = [
@@ -306,11 +305,7 @@ const hardware = ['board', 'particles', 'climate', 'power', 'carrier'] as const;
           <p class="mt-2 text-ink-2">{{ t('mission.joinBody') }}</p>
         </div>
         <div class="flex flex-wrap gap-3">
-          <a :href="REPO" target="_blank" rel="noopener" class="btn btn-primary">
-            {{ t('about.github') }}
-            <AppIcon name="external" />
-          </a>
-          <a :href="WHITEPAPER" download="atrigrid-white-paper.pdf" class="btn btn-quiet">
+          <a :href="WHITEPAPER" download="atrigrid-white-paper.pdf" class="btn btn-primary">
             {{ t('about.whitepaper') }}
             <AppIcon name="download" />
           </a>
@@ -320,6 +315,9 @@ const hardware = ['board', 'particles', 'climate', 'power', 'carrier'] as const;
         </div>
       </div>
     </section>
+
+    <!-- 7. Open source, and the people building it -->
+    <OpenSource />
   </div>
 </template>
 

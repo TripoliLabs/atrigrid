@@ -1,8 +1,17 @@
 /** Judges a whole plan: every node against every gateway. */
 
 import { analyzePath, linkBudget, type PathOptions } from './link.ts';
+import { type SolarReport, solarFor } from './solar.ts';
 import type { TerrainPack } from './terrain.ts';
-import type { LinkProfile, LinkResult, PlanData, RadioSettings, Site, Verdict } from './types.ts';
+import type {
+  LinkProfile,
+  LinkResult,
+  PlanData,
+  RadioSettings,
+  Site,
+  SunVerdict,
+  Verdict,
+} from './types.ts';
 
 const RANK: Record<Verdict, number> = { good: 2, weak: 1, none: 0 };
 
@@ -47,16 +56,21 @@ export interface NodeReport {
   best: LinkResult | null;
   /** How many gateways reach the node with the fade margin kept. */
   goodGateways: number;
+  /** Sun on the node's panel. */
+  solar: SolarReport;
 }
 
 export interface PlanReport {
   nodes: NodeReport[];
   counts: Record<Verdict, number> & { unserved: number };
+  /** Nodes by how much sun their panel gets. */
+  sun: Record<SunVerdict, number>;
 }
 
 export function analyzePlan(pack: TerrainPack, plan: PlanData, options?: PathOptions): PlanReport {
   const gateways = plan.sites.filter((s) => s.kind === 'gateway');
   const counts = { good: 0, weak: 0, none: 0, unserved: 0 };
+  const sun = { good: 0, marginal: 0, poor: 0 };
   const nodes = plan.sites
     .filter((s) => s.kind === 'node')
     .map((node): NodeReport => {
@@ -66,12 +80,15 @@ export function analyzePlan(pack: TerrainPack, plan: PlanData, options?: PathOpt
       const best = links[0] ?? null;
       if (best) counts[best.verdict]++;
       else counts.unserved++;
+      const solar = solarFor(pack, node);
+      sun[solar.verdict]++;
       return {
         node,
         links,
         best,
         goodGateways: links.filter((l) => l.verdict === 'good').length,
+        solar,
       };
     });
-  return { nodes, counts };
+  return { nodes, counts, sun };
 }
