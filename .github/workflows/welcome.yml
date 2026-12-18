@@ -1,18 +1,18 @@
 name: Welcome New Contributors
 
+# Issues only. GitHub blocks pull_request_target on public repositories by default,
+# and under pull_request a fork's first PR, the one worth welcoming, gets a read-only
+# token and could not be commented on.
 on:
   issues:
-    types: [opened]
-  pull_request_target:
     types: [opened]
 
 jobs:
   welcome:
     runs-on: ubuntu-latest
-    # The action posts a comment on the issue or PR; the default token is read-only.
+    # The action posts a comment on the issue; the default token is read-only.
     permissions:
       issues: write
-      pull-requests: write
     steps:
       - uses: actions/first-interaction@v3
         with:
@@ -27,15 +27,3 @@ jobs:
             - Read [AGENTS.md](../../AGENTS.md) for technical context
 
             **New to open source?** Look for issues labeled `good first issue` to get started!
-          pr_message: |
-            🎉 Thanks for your first pull request!
-
-            We appreciate your contribution to Tripoli's air quality monitoring network.
-            A maintainer will review your changes soon.
-
-            Please make sure:
-            - [ ] Tests pass (if applicable)
-            - [ ] Code follows our style guide
-            - [ ] You've updated documentation if needed
-
-            **First time contributor?** Don't worry if you need to make changes - we're here to help!
