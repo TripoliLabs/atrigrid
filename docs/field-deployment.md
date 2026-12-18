@@ -7,6 +7,9 @@ going out.
 Nothing here replaces a test on the street. Concrete, steel and hills decide the real
 result. See [Before fixing any site](#before-fixing-any-site).
 
+For wiring, mounting and testing the first rooftop gateway, see
+[gateway-install](gateway-install/README.md).
+
 ## Nodes
 
 ### Height and position
