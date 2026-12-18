@@ -1,11 +1,15 @@
 name: Auto Label PRs
 
+# pull_request, not pull_request_target: GitHub blocks pull_request_target on public
+# repositories by default. A pull request from a fork gets a read-only token here, so
+# it is skipped and labelled by hand.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize]
 
 jobs:
   label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
