@@ -2,6 +2,13 @@
 
 <div align="center">
 
+<a href="https://github.com/TripoliLabs">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tripolilabs-logo-white.svg">
+    <img src="docs/assets/tripolilabs-logo.svg" alt="TripoliLabs" width="420">
+  </picture>
+</a>
+
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%203.0-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Status](https://img.shields.io/badge/Status-Under%20Development-yellow)]()
 [![TripoliLabs](https://img.shields.io/badge/TripoliLabs-Civic%20Tech-green)](https://github.com/TripoliLabs)
@@ -554,6 +561,8 @@ Special thanks to:
 ### TripoliLabs
 
 This project is part of [TripoliLabs](https://github.com/TripoliLabs), an open source civic technology initiative in Tripoli, Lebanon.
+
+The TripoliLabs logo is the outline of Tripoli, El Mina and Beddaoui, with Qalamoun and the islands off El Mina; the orange dot marks the old city. City outline adapted from the CDR cadastre map via [UN OCHA COD-AB](https://data.humdata.org/dataset/cod-ab-lbn) (CC BY-IGO); islands © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
 
 **Other projects:**
 - [Coming soon]
