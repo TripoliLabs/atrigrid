@@ -1,11 +1,13 @@
-# Atrigrid — a sensing grid for Tripoli, Lebanon
-
 <div align="center">
+
+<img src="apps/dashboard/public/favicon.svg" alt="Atrigrid logo" width="112">
+
+# Atrigrid — a sensing grid for Tripoli, Lebanon
 
 <a href="https://github.com/TripoliLabs">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tripolilabs-logo-white.svg">
-    <img src="docs/assets/tripolilabs-logo.svg" alt="TripoliLabs" width="420">
+    <img src="docs/assets/tripolilabs-logo.svg" alt="TripoliLabs" width="280">
   </picture>
 </a>
 
