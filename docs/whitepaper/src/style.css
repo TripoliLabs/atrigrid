@@ -6,7 +6,7 @@
   @top-left{content:"Atrigrid · White paper";font-family:Readex;font-size:7.5pt;color:#526b7a;font-weight:400}
   @top-right{content:"VERSION";font-family:Readex;font-size:7.5pt;color:#526b7a}
   @bottom-right{content:counter(page);font-family:Readex;font-size:8pt;color:#0a6788;font-weight:560}
-  @bottom-left{content:"TripoliLabs · github.com/TripoliLabs/atrigrid";font-family:Readex;font-size:7.5pt;color:#526b7a}}
+  @bottom-left{content:"atrigrid.com · tripolilabs.com";font-family:Readex;font-size:7.5pt;color:#526b7a}}
 @page cover{margin:0;@top-left{content:none}@top-right{content:none}@bottom-right{content:none}@bottom-left{content:none}}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Readex;font-weight:340;color:var(--ink);font-size:9.6pt;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -38,7 +38,14 @@ figcaption b{color:var(--ink)}
 .cv-meta{font-size:9pt;color:#b0c4d0;line-height:1.6;margin-top:8mm}
 .cv-meta b{color:#fff}
 .cv-lab{position:absolute;right:0;bottom:0;width:52mm;display:block}
-.endlogo{margin-top:14mm;break-inside:avoid}
+.cover a,.endsites a,p b a{color:inherit;text-decoration:none}
+.cv-qr{position:absolute;right:0;bottom:21mm;width:27mm;text-align:center;font-size:9pt;font-weight:560;line-height:1}
+.cv-qr img{display:block;width:27mm;height:27mm;border-radius:2mm;margin-bottom:2mm}
+.endsites{margin-top:12mm;display:grid;grid-template-columns:30mm 1fr 1fr;gap:8mm;align-items:start;break-inside:avoid}
+.endsites img{width:34mm;height:34mm;display:block;margin-left:-4mm}
+.endsites p{margin:0;padding-top:8mm}
+.endsites b{font-size:12pt}
+.endlogo{margin-top:10mm;break-inside:avoid}
 .endlogo img{width:56mm;display:block;margin-bottom:4mm}
 
 /* the four networks */
