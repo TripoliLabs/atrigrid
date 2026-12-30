@@ -10,6 +10,7 @@ Production runs on one netcup server. Follow the
 - `scripts/deploy.sh`: no-downtime deploys (website files, blue/green API, ingestion in place).
 - `scripts/setup-production-secrets.sh`: writes `/opt/atrigrid/.env` once.
 - `scripts/publish-site.sh`: copies a website version into Caddy's folder (inside the site image).
+- `scripts/upload-film.sh`: puts the homepage's film on the server. Run by hand; not part of a deploy.
 - `backups/`: nightly dumps of both databases, copied off the server.
 - `local/`: config for the local development stack.
 - `onprem/`: gateway-box notes.

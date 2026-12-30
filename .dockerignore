@@ -36,6 +36,9 @@ docs/*
 docs/whitepaper/*
 !docs/whitepaper/atrigrid-white-paper.pdf
 
+# Local copy of the film: it lives on the server, not in the image
+apps/dashboard/public/film/
+
 # firmware host build artifacts (rebuilt inside the image)
 firmware/build/
 .pnpm-store

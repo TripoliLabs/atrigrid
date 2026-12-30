@@ -211,6 +211,19 @@ Migrations only go forwards. If a release changed the database in a way older co
 cannot read, rolling back the code is not enough: ship a fix forward, or restore the
 backup taken before it.
 
+### Put a new film on the server
+
+The homepage's film is about 54 MB, so it is not in git and not part of a deploy. It sits in the
+`film/` folder of the website's volume, which deploys never touch, one folder per version:
+
+```sh
+deploy/scripts/upload-film.sh apps/dashboard/public/film/2026-12 SERVER
+```
+
+Browsers keep a film for a year, so a new cut needs a new folder name. Upload it first, then change
+the name in `apps/dashboard/src/components/FilmSection.vue` and deploy. On a new server, upload the
+film again: it is not in the backups.
+
 ### Change a backing service
 
 A deploy never restarts Postgres, TimescaleDB, Redis, Mosquitto, ChirpStack or Caddy.
