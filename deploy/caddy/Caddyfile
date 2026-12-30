@@ -61,6 +61,14 @@ www.{$DOMAIN} {
 		file_server
 	}
 
+	# The film is put here by hand (deploy/scripts/upload-film.sh), in a folder named after
+	# its version, so a file never changes. A missing one is a 404, never index.html.
+	handle /film/* {
+		@film file
+		header @film Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
 	# The installed app's service worker and manifest: always checked again, or an
 	# update (or a rollback) would never reach a phone. A missing one is a 404, never
 	# index.html: a page served as a script would break the app.

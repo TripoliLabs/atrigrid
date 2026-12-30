@@ -1,5 +1,6 @@
+"""Reads the page number of every chapter out of the printed PDF, for the contents list."""
 import json,subprocess,sys
-CH=['The problem','Design goals','How the system works','The sensor box','Power','Firmware','Server, storage and open data','Data quality and limits','Deployment and roadmap','Status: verified and still to check','Open by design','References']
+CH=json.load(open('chapters.json'))
 n=int(subprocess.check_output(['pdfinfo',sys.argv[1]]).decode().split('Pages:')[1].split()[0])
 out={}
 for p in range(3,n+1):

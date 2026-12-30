@@ -8,22 +8,19 @@ Both follow the dashboard's brand: Readex Pro, deep-sea ink `#0c2231`, teal
 
 ## Rebuilding
 
-`src/` holds the layout. The pages are HTML printed to PDF with headless Chrome.
+`src/` holds the layout. The pages are HTML printed to PDF with headless Chrome. The pictures are in `src/img/`, so
+nothing has to be rendered first, and the font comes from the dashboard's packages (`pnpm install`).
 
-1. Render the images with `hardware/render/node.py` and crop them into `img/`,
-   with their label anchors in `img/meta.json`.
-2. Put Readex Pro (`ReadexPro[HEXP,wght].ttf` from Google Fonts, OFL) next to
-   the scripts as `ReadexPro.ttf`.
-3. Build and print twice, so the contents page picks up the page numbers:
+Build and print twice, so the contents page picks up the page numbers:
 
 ```bash
-python build.py && chrome --headless --no-pdf-header-footer \
-  --print-to-pdf=atrigrid-white-paper.pdf whitepaper.html
-python pages.py atrigrid-white-paper.pdf   # writes pages.json
-python build.py && chrome --headless --no-pdf-header-footer \
-  --print-to-pdf=atrigrid-white-paper.pdf whitepaper.html
-python shop.py && chrome --headless --no-pdf-header-footer \
-  --print-to-pdf=shopping-list.pdf shopping.html
+cd docs/whitepaper/src
+python build.py && chrome --headless --no-pdf-header-footer --print-to-pdf=out.pdf whitepaper.html
+python pages.py out.pdf   # writes pages.json
+python build.py && chrome --headless --no-pdf-header-footer --print-to-pdf=../atrigrid-white-paper.pdf whitepaper.html
 ```
+
+`figures.py` makes `src/img/` again after a new render (see `hardware/render/README.md`). `shop.py` built the shopping list for
+the first design; it needs that design's part pictures, which are not kept here.
 
 The map uses OpenStreetMap tiles (© OpenStreetMap contributors, ODbL).

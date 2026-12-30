@@ -103,6 +103,6 @@ onBeforeUnmount(() => {
 /* The same deep navy in both themes: this is the page's one dark moment. */
 .mission {
   background:
-    radial-gradient(60rem 30rem at 85% 0%, rgb(10 103 136 / 0.45), transparent 70%), #0c2231;
+    radial-gradient(60rem 30rem at 85% 55%, rgb(10 103 136 / 0.45), transparent 70%), #0c2231;
 }
 </style>

@@ -57,7 +57,7 @@ export interface PowerSettings {
 }
 
 /**
- * A 2 W panel into a TP4056 charger. One reading: the PMS7003 (0.5 W behind a
+ * A 2 W panel into the T-Beam's own charger (AXP2101). One reading: the PMS7003 (0.5 W behind a
  * boost converter) and the ESP32 for about 35 s, roughly 32 J. Asleep: about
  * 1 mA. At a reading every 5 minutes that is 2.6 Wh a day.
  */

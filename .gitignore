@@ -608,3 +608,6 @@ terraform.rc
 # dashboard they are source: shared logic and static files served as-is.
 !apps/dashboard/src/lib/
 !apps/dashboard/public/
+
+# The film: served from the server, not kept in git (deploy/scripts/upload-film.sh)
+apps/dashboard/public/film/

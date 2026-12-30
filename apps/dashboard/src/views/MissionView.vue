@@ -12,6 +12,7 @@ import GridMap from '../components/GridMap.vue';
 import NodeScroll from '../components/NodeScroll.vue';
 import OpenSource from '../components/OpenSource.vue';
 import PlacesStory from '../components/PlacesStory.vue';
+import FilmSection from '../components/FilmSection.vue';
 import MissionStatement from '../components/MissionStatement.vue';
 import FamilyTree from '../components/FamilyTree.vue';
 import BandChart from '../components/BandChart.vue';
@@ -52,8 +53,8 @@ const hardware = ['board', 'particles', 'climate', 'power', 'carrier'] as const;
               {{ t('mission.ctaAir') }}
               <AppIcon name="chevron" directional />
             </RouterLink>
-            <a href="#how" class="btn btn-quiet min-h-12 px-6 text-base">{{
-              t('mission.ctaHow')
+            <a href="#film" class="btn btn-quiet min-h-12 px-6 text-base">{{
+              t('mission.ctaFilm')
             }}</a>
           </div>
         </div>
@@ -89,7 +90,8 @@ const hardware = ['board', 'particles', 'climate', 'power', 'carrier'] as const;
       </div>
     </section>
 
-    <!-- The mission, in one statement -->
+    <!-- The film, then the mission in one statement: one dark band -->
+    <FilmSection />
     <MissionStatement />
 
     <!-- 2. The name: Atri + grid -->

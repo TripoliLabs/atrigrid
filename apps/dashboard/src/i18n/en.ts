@@ -253,8 +253,8 @@ export default {
     title: 'About Atri Air',
     lede: 'An open network of solar-powered sensors that measures the air in Tripoli, Lebanon, and publishes every reading as it arrives.',
     whyTitle: 'Why it exists',
-    why1: 'Tripoli has almost no public air monitoring. Diesel generators run for most of the day, traffic is dense, and nobody can say how bad the air is on a given street at a given hour.',
-    why2: 'Atri Air fills that gap with cheap, open hardware and publishes the result for everyone: residents deciding whether to open a window, doctors, schools, journalists and researchers.',
+    why1: 'Tripoli lacks data on almost everything, and its air is one of the clearest gaps. Diesel generators run for most of the day, traffic is dense, and nobody can say how bad the air is on a given street at a given hour.',
+    why2: 'Atri Air, the first network on Atrigrid, fills that gap with cheap, open hardware and publishes the result for everyone: residents deciding whether to open a window, doctors, schools, journalists and researchers.',
     scaleTitle: 'Reading the scale',
     scaleIntro:
       'The air quality index (AQI) turns particle measurements into one number from 0 to 500, using the US EPA scale. Lower is cleaner.',
@@ -302,13 +302,13 @@ export default {
     },
     hardwareTitle: 'Inside a sensor node',
     hardwareIntro:
-      'Each node is one 3D-printed box on a pole. The electronics sit in a sealed room on top; the sensors breathe in a shaded, louvred room below.',
+      'Each node is one 3D-printed box, 124 × 100 × 43 mm, on a pole. The electronics sit in a sealed room. The sensors breathe in an open, louvred bay behind it, and the solar panel shades them both. The print files are in our repository; the first box is still to be printed and tested.',
     hardware: {
       board: 'LILYGO T-Beam: ESP32 with LoRa radio, battery charger and one 18650 lithium cell',
       particles: 'Plantower PMS7003 laser particle counter',
       climate: 'Bosch BME280 temperature, humidity and pressure sensor',
       power:
-        'A 5 V, 2 W solar panel; a small booster, from the T-Beam’s 3.3 V pin, gives the particle counter its 5 V',
+        'A 5 V, 2 W solar panel tilted at 30°; a small booster, from the T-Beam’s 3.3 V pin, gives the particle counter its 5 V',
       carrier:
         'No extra board: every sensor wire goes straight to its own pin on the T-Beam, through locking JST plugs',
     },
@@ -318,15 +318,15 @@ export default {
       steps: {
         whole: {
           title: 'One box on a pole',
-          body: 'A 3D-printed box with the solar panel on top: a sealed room for the electronics, and a shaded room below for the sensors.',
+          body: 'A 3D-printed box under its solar panel. The gap below the panel lets air pass, and a teal skirt sheds the rain past the lid’s seam.',
         },
-        top: {
-          title: 'The top room',
-          body: 'Only the T-Beam: ESP32 and LoRa radio, with its cell and charger. Its antenna screws on through the wall, and eight wires run from its pins down to the sensors.',
+        electronics: {
+          title: 'The sealed room',
+          body: 'The T-Beam (ESP32, LoRa radio, charger and cell), the 5 V booster and the antenna, all inside. A soft gasket closes the lid, and eight wires leave through one sealed plug.',
         },
-        bottom: {
-          title: 'The sensor room',
-          body: 'The particle counter and the climate sensor breathe through angled louvres, out of the sun and rain. A small booster in heat-shrink gives the counter its 5 V.',
+        sensors: {
+          title: 'The sensor bay',
+          body: 'The particle counter and the climate sensor stand in open air behind angled louvres. They slide in from below, so they can be changed without opening the sealed room.',
         },
       },
       parts: {
@@ -334,6 +334,7 @@ export default {
         antenna: 'LoRa antenna',
         tbeam: 'T-Beam',
         boost: '5 V booster',
+        skirt: 'Rain skirt',
         pms: 'Particle counter',
         bme: 'Climate sensor',
       },
@@ -381,7 +382,7 @@ export default {
     github: 'Source code on GitHub',
     platformTitle: 'Part of Atrigrid',
     platformBody:
-      'Air is the first network on Atrigrid, a sensing grid for Tripoli that will carry water and power data next.',
+      'Air is the first network on Atrigrid, the open data grid we are building for Tripoli. Water, electricity and more come next.',
     platformLink: 'Read the mission',
   },
   data: {
@@ -420,11 +421,11 @@ export default {
   },
   mission: {
     kicker: 'Atrigrid · Tripoli, Lebanon',
-    heroTitle: 'A sensing grid for Tripoli.',
+    heroTitle: 'An open data grid for Tripoli.',
     heroLede:
-      'Small solar-powered sensors across the city send what they measure by long-range radio to one open platform. We start with the air. Water, power and more will follow on the same grid.',
+      'Tripoli lacks data on almost everything that shapes daily life. Atrigrid is the open infrastructure we are building to fill that gap: small solar-powered sensors, long-range radio and one public platform. We start with the air. Water, electricity and more follow on the same grid.',
     ctaAir: 'See the air now',
-    ctaHow: 'How the grid works',
+    ctaFilm: 'Watch the film',
     mapLabel:
       'Tripoli drawn as a grid of points. Three rooftop gateways in a triangle each cover about 2.5 km, together the whole city, and sensors across it link to the nearest one.',
     mapSensor: 'Sensor',
@@ -444,6 +445,14 @@ export default {
       s2: 'Three gateways in a triangle overlap, so the whole city is covered.',
       s3: 'Readings go by radio to the gateways, then over 4G to the open platform.',
     },
+    film: {
+      title: 'Atrigrid in two minutes',
+      lede: 'What the city does not know about itself, and the grid we are building to find out.',
+      play: 'Play the film',
+      length: '2:05',
+      label: 'The Atrigrid film, with English captions',
+      failed: 'The film did not load. Please try again.',
+    },
     nameTitle: 'Atri + grid',
     nameLede: 'The name joins the oldest name of the city to what we are building in it.',
     atriLetters: 'aleph · taw · resh, read right to left',
@@ -460,8 +469,8 @@ export default {
       air: 'Almost no public station measures the air its people breathe.',
       power: 'No one keeps a public record of when the power cuts or the water comes.',
       blind: 'So choices about generators, traffic and health are made in the dark.',
-      turn: 'Atrigrid measures the city street by street and publishes every number, so residents, doctors, journalists and the municipality all start from the same facts.',
-      next: 'Air first. Then water and power.',
+      turn: 'Atrigrid measures the city street by street and publishes every number, wherever a sensor can fill the gap, so residents, doctors, journalists and the municipality all start from the same facts.',
+      next: 'Air first. Then water, electricity and more.',
     },
     principles: {
       open: {
@@ -498,32 +507,32 @@ export default {
       'A sensor needs sun, open air and something to clamp to, about three metres up. Tripoli has plenty of all three.',
     places: {
       street: {
-        title: 'On a street lamp post',
+        title: 'On a street pole',
         body: 'Three metres above the pavement, in the air the street breathes: traffic, shop generators, dust.',
-        alt: 'A white Atrigrid sensor box with a small solar panel, clamped to a lamp post on a Tripoli street lined with shops and balconies',
+        alt: 'A white Atrigrid sensor box with a teal rim and a solar panel, strapped to a metal pole beside the Al-Tall clock tower in Tripoli',
       },
       roof: {
         title: 'Gateways on rooftops',
-        body: 'Clamped to the edge of a roof, above the traffic. One gateway hears every sensor within a few kilometres.',
-        alt: 'The Atrigrid gateway on a pole clamped to a rooftop parapet, above a Tripoli street with cars, trees and generator cables',
+        body: 'On a pole on a high roof, above the traffic. One gateway hears every sensor within a few kilometres.',
+        alt: 'The white Atrigrid gateway and its antenna on a rooftop pole, above a Tripoli roundabout with cars, trees and apartment blocks',
       },
-      balcony: {
-        title: 'On a shop or a balcony',
-        body: 'Clamped to a post by a shop front or a balcony railing. It needs no socket and no Wi-Fi from its host.',
-        alt: 'An Atrigrid sensor box on a post beside a balcony railing',
+      wall: {
+        title: 'On a wall or a balcony',
+        body: 'On a short arm from a building’s wall, or a post by a balcony. It needs no socket and no Wi-Fi from its host.',
+        alt: 'A white Atrigrid sensor box with a solar panel, held off a sunlit building wall by a short arm, with a Tripoli street behind it',
       },
     },
     placeOf: '{n} of {total}',
     roadmapTitle: 'One grid, many networks',
     roadmapLede:
-      'Every network shares the same radio, gateways and open platform. Air comes first, and it is being installed now.',
+      'Every network shares the same radio, gateways and open platform. Air comes first, and its first boxes are being built now.',
     roadmapRoot: 'Atrigrid',
     roadmapRootBody: 'Shared radio, gateways and platform',
     roadmap: {
       air: {
         tag: 'In progress',
         title: 'Atri Air',
-        body: 'Fine dust, temperature and humidity, street by street. The gateway is ready and the first three nodes are being installed.',
+        body: 'Fine dust, temperature and humidity, street by street. The gateway is ready and the first three nodes are being built.',
       },
       water: {
         tag: 'Planned',
@@ -636,7 +645,7 @@ export default {
     yours: 'Your name can be here: pick a task, or tell us what is missing.',
   },
   footer: {
-    tagline: 'A sensing grid for Tripoli, Lebanon. Air first; water and power next.',
+    tagline: 'A sensing grid for Tripoli, Lebanon. Air first; water, electricity and more next.',
     license: 'Open source under AGPL-3.0',
     by: 'A TripoliLabs project',
     source: 'Source code',

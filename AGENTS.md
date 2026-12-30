@@ -4,6 +4,8 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Project Overview
 
+Tripoli lacks data on almost everything, not only its air. Atrigrid is the shared infrastructure to fill that gap; air is the first network, then water, electricity and more. Keep this framing in public text.
+
 **Atrigrid**: an open sensing grid for Tripoli, Lebanon — solar-powered LoRaWAN sensor nodes, rooftop gateways, and one open platform. The first network, **Atri Air**, measures PM2.5, PM10, temperature and humidity; water (Atri Water) and power (Atri Power) are planned on the same grid. Today the nodes carry air quality sensors only.
 
 **Repo:** `TripoliLabs/atrigrid` (formerly `air-quality-monitoring`)
@@ -95,10 +97,10 @@ ESP32 Sensors → LoRaWAN Gateway → ChirpStack → MQTT
 **Microcontroller:** LILYGO T-Beam V1.2 868MHz (ESP32 + LoRa + GPS + OLED) - $29-32
 **PM Sensor:** Plantower PMS7003 - $11.50-12
 **Environment Sensor:** BME280 (temperature/humidity/pressure) - $2.50-3
-**Power:** 5V 2W USB Solar Panel + Samsung INR18650-30Q 3000mAh + TP4056 charger
+**Power:** 5 V 2 W (400 mA) USB solar panel (210 × 140 mm) + one 18650 cell (3000 mAh) in the T-Beam's holder, charged by its AXP2101; MiniBoost 5 V for the PMS7003
 **Gateways:** Dragino DLOS8N (EU868) — outdoor 8-ch SX1302, EC25-E 4G/LTE backhaul (resilient to wired-internet outages); supports Semtech UDP packet forwarder + Basic Station
-**Enclosure:** SZOMK IP67 Waterproof Box (130×90×25mm)
-**Node Cost:** ~$56-65 per sensor node
+**Enclosure:** 3D-printed ASA box, version 5 (`hardware/enclosure`): sealed room + open sensor bay, panel on the lid. Not printed yet
+**Node Cost:** about $65-70 in parts per air node (estimate)
 
 ## Project Structure
 
