@@ -248,6 +248,7 @@ cover = f'''<section class="cover"><img class="cv-photo" src="img/cover.jpg"><di
 <p class="cv-sub">The city lacks data on almost everything that shapes daily life. Atrigrid is the open infrastructure
 to fill that gap, wherever a sensor can. Air comes first. Water, electricity and more follow on the same grid.</p>
 <div class="cv-meta"><b>White paper</b> · Version {VERSION} · {DATE}<br>Open source, AGPL-3.0</div>
+<a class="cv-qr" href="https://atrigrid.com"><img src="img/qr-atrigrid.svg" alt="QR code to atrigrid.com">atrigrid.com</a>
 <img class="cv-lab" src="../../assets/tripolilabs-logo-white.svg" alt="TripoliLabs"></div>
 </section>'''
 
@@ -566,7 +567,7 @@ numbers, run their own copy or build a box. Every reading is published as it arr
 the API. The project collects no personal data: the boxes measure the city, not people, and the website needs no account.</p>
 <p>The name joins <b>Atri</b>, Tripoli's Phoenician name (written ʾ-t-r; many sources read it Athar), to <b>grid</b>:
 points across the city, each one sensing, all of them connected. The project is run by TripoliLabs volunteers. You can host a box on your building, improve the code, propose the next sensor or use the data:
-<b>github.com/TripoliLabs/atrigrid</b>.</p>
+<b><a href="https://atrigrid.com">atrigrid.com</a></b>. The code is at <b><a href="https://github.com/TripoliLabs/atrigrid">github.com/TripoliLabs/atrigrid</a></b>, and TripoliLabs is at <b><a href="https://tripolilabs.com">tripolilabs.com</a></b>.</p>
 <h2 class="nonum brk">References</h2>
 <ol class="refs">
 <li>World Health Organization. <i>WHO global air quality guidelines</i>, 2021. who.int/publications/i/item/9789240034228</li>
@@ -589,6 +590,9 @@ points across the city, each one sensing, all of them connected. The project is 
 <li>Telecommunications Regulatory Authority, Lebanon. National Frequency Allocation Table (2008), and specification TRATS013 for short-range devices.</li></ol>
 <p class="small">All pictures in this paper, the cover included, are renders of our own 3D models, not photographs. Prices are estimates
 from November 2026. Power figures are estimates from datasheets until measured.</p>
+<div class="endsites"><img src="img/qr-atrigrid.svg" alt="QR code to atrigrid.com">
+<p><b><a href="https://atrigrid.com">atrigrid.com</a></b><br>The air dashboard, the film and this paper.</p>
+<p><b><a href="https://tripolilabs.com">tripolilabs.com</a></b><br>Who we are and what we build.</p></div>
 <div class="endlogo"><img src="../../assets/tripolilabs-logo.svg" alt="TripoliLabs">
 <p class="small">The logo is the outline of Tripoli, El Mina and Beddaoui, with Qalamoun and the islands off El Mina; the orange
 dot marks the old city. City outline adapted from the CDR cadastre map via UN OCHA COD-AB (CC BY-IGO); islands ©
