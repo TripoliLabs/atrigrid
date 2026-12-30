@@ -377,7 +377,7 @@ circuit board: the sensors wire straight to the T-Beam.</p>
     ('part_pms', 130, 'Plantower PMS7003', 'Laser particle counter, 48 × 37 × 12 mm. 5 V supply, 3.3 V serial data.' + ref(6)),
     ('part_bme', 110, 'BME280 breakout', 'Bosch sensor for temperature, humidity and pressure, over I2C.' + ref(7)),
     ('part_boost', 120, 'MiniBoost 5 V', '11 × 18 mm, in heat-shrink. Makes the 5 V the particle counter needs.' + ref(8)),
-    ('part_panel', 150, 'Solar panel, 5 V 5 W', '210 × 140 × 1.9 mm. USB lead straight into the T-Beam.'),
+    ('part_panel', 150, 'Solar panel, 5 V 2 W', '210 × 140 × 1.9 mm. USB lead straight into the T-Beam.'),
     ('part_box', 130, 'Printed enclosure', 'Body 124 × 100 × 43 mm; 210 × 139 × 148 mm with the panel. ASA, with soft TPU seals.'),
     ('bracket_s', 100, 'Pole bracket', 'A printed arm and two steel hose clamps. Fits the socket on the back of the box.'),
     ('part_gateway', 60, 'Dragino DLOS8N gateway', '260 × 91 × 82 mm, IP65, 8 channels, 4G. One serves many boxes, of every network.' + ref(9)),
@@ -443,7 +443,7 @@ particle counter's fan, which must run for about 30 seconds before each reading 
 {fig(duty_chart(), 'Current drawn from the cell over one five-minute cycle. Estimate from datasheet figures; the bench will measure it.', True)}
 {fig(bars, f'Where a day’s energy goes, at one reading every five minutes: about {tot:.1f} Wh in total.', True)}
 <table class="tbl"><tr><th></th><th>Estimate</th><th>How</th></tr>
-<tr><td>Panel in</td><td>9 – 15 Wh a day</td><td>5 W × 3 to 5 sun hours × 0.6 for angle, dust and charging loss</td></tr>
+<tr><td>Panel in</td><td>3.6 – 6 Wh a day</td><td>2 W (5 V, 400 mA) × 3 to 5 sun hours × 0.6 for angle, dust and charging loss</td></tr>
 <tr><td>Box uses</td><td>about {tot:.1f} Wh a day</td><td>fan about 100 mA at 5 V{ref(6)} through the booster; ESP32 about 50 mA awake</td></tr>
 <tr><td>No sun</td><td>about 4 days</td><td>3,000 mAh × 3.7 V = 11 Wh in a full cell</td></tr>
 <tr><td>Bad week</td><td>stretch the interval</td><td>set it to 10 minutes from the server: the fan's share halves</td></tr></table>
@@ -451,10 +451,10 @@ particle counter's fan, which must run for about 30 seconds before each reading 
 <p>Smaller panels exist with better cells, but the good ones are 6 V panels whose open-circuit voltage is above what the
 T-Beam accepts, so each would need a small 5 V regulator.</p>
 <table class="tbl"><tr><th>Panel</th><th>Size</th><th>Power</th><th>Open-circuit</th><th>Fit for us</th></tr>
-<tr><td>Ours: 5 V 5 W USB</td><td>210 × 140 mm</td><td>5 W</td><td>to be measured</td><td>Yes: plugs straight in. Measure once.</td></tr>
+<tr><td>Ours: 5 V 2 W USB</td><td>210 × 140 mm</td><td>2 W</td><td>to be measured</td><td>Yes: plugs straight in. Measure once.</td></tr>
 <tr><td>Voltaic P124, ETFE</td><td>66 × 113 mm</td><td>1.2 W</td><td>7.1 – 7.3 V</td><td>Needs a 5 V regulator, and a 10-minute interval to balance the day{ref(15)}</td></tr>
 <tr><td>Voltaic P126, ETFE</td><td>112 × 136 mm</td><td>2 W</td><td>8.7 V</td><td>Half the area of ours, needs a regulator{ref(15)}</td></tr></table>
-<p>So we keep the panels we have: 5 W leaves room for dusty weeks, short winter days and shaded streets. A smaller box
+<p>So we keep the panels we have: by this estimate 2 W covers a normal day with some to spare, and a sunny spot matters. A smaller box
 could use the 1.2 W panel with a 10-minute interval, but the rails on the lid would have to be redrawn.</p>
 <div class="note"><b>Before a panel touches a T-Beam.</b> The T-Beam's USB input is rated 3.9 to 6 V{ref(5)}, and its
 power chip switches the board off above 7 V.{ref(11)} Our panels are sold as 5 V, but an unloaded panel in full sun can
@@ -554,7 +554,7 @@ s9 = f'''<section class="sec">
 <li>Measure the antenna, USB plug, wires and BME280 board; the box assumes their sizes</li>
 <li>Print a test box; hose test for ten minutes; then heat in the sun</li>
 <li>Draw the pole bracket as a printable part and load it</li>
-<li>Measure what the 5 W panel really gives in full sun</li>
+<li>Measure what the 2 W panel really gives in full sun</li>
 <li>Choose sites and the gateway roof; SIM and backup power for the gateway</li></ul></div></div>
 </section>'''
 

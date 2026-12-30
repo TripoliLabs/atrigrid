@@ -9,7 +9,7 @@ This directory contains the bill of materials for air quality sensor nodes.
 | MCU | LILYGO T-Beam V1.2 868MHz | $29-32 |
 | PM Sensor | Plantower PMS7003 | $11.50-12 |
 | Environmental | BME280 Module | $2.50-3 |
-| Solar Panel | 5 V 5 W USB solar panel (210 × 140 mm) | $3-5 |
+| Solar Panel | 5 V 2 W (400 mA) USB solar panel (210 × 140 mm) | $3-5 |
 | Battery | Samsung INR18650-30Q 3000mAh | $2.90-3.10 |
 | 5 V booster | Adafruit MiniBoost 5 V 1 A (the T-Beam charges the cell itself) | see the shopping list |
 | Enclosure | [3D-printed box](../enclosure/README.md), ASA with TPU seals | filament |

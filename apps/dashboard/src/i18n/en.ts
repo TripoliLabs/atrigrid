@@ -308,7 +308,7 @@ export default {
       particles: 'Plantower PMS7003 laser particle counter',
       climate: 'Bosch BME280 temperature, humidity and pressure sensor',
       power:
-        'A 5 V, 5 W solar panel tilted at 30°; a small booster, from the T-Beam’s 3.3 V pin, gives the particle counter its 5 V',
+        'A 5 V, 2 W solar panel tilted at 30°; a small booster, from the T-Beam’s 3.3 V pin, gives the particle counter its 5 V',
       carrier:
         'No extra board: every sensor wire goes straight to its own pin on the T-Beam, through locking JST plugs',
     },

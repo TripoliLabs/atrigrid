@@ -97,7 +97,7 @@ ESP32 Sensors → LoRaWAN Gateway → ChirpStack → MQTT
 **Microcontroller:** LILYGO T-Beam V1.2 868MHz (ESP32 + LoRa + GPS + OLED) - $29-32
 **PM Sensor:** Plantower PMS7003 - $11.50-12
 **Environment Sensor:** BME280 (temperature/humidity/pressure) - $2.50-3
-**Power:** 5 V 5 W USB solar panel (210 × 140 mm) + one 18650 cell (3000 mAh) in the T-Beam's holder, charged by its AXP2101; MiniBoost 5 V for the PMS7003
+**Power:** 5 V 2 W (400 mA) USB solar panel (210 × 140 mm) + one 18650 cell (3000 mAh) in the T-Beam's holder, charged by its AXP2101; MiniBoost 5 V for the PMS7003
 **Gateways:** Dragino DLOS8N (EU868) — outdoor 8-ch SX1302, EC25-E 4G/LTE backhaul (resilient to wired-internet outages); supports Semtech UDP packet forwarder + Basic Station
 **Enclosure:** 3D-printed ASA box, version 5 (`hardware/enclosure`): sealed room + open sensor bay, panel on the lid. Not printed yet
 **Node Cost:** about $65-70 in parts per air node (estimate)

@@ -323,7 +323,7 @@ will be added under `docs/` as the platform matures.
 | LILYGO T-Beam V1.2 868MHz (ESP32 + LoRa + GPS + OLED) | $29-32 |
 | PMS7003 PM sensor (Plantower) | $11.50-12 |
 | BME280 temp/humidity/pressure | $2.50-3 |
-| 5 V 5 W USB solar panel (210 × 140 mm) | $3-5 |
+| 5 V 2 W (400 mA) USB solar panel (210 × 140 mm) | $3-5 |
 | Samsung INR18650-30Q 3000mAh Battery | $2.90-3.10 |
 | MiniBoost 5 V, plugs and wiring | see the [shopping list](hardware/shopping-list.pdf) |
 | [3D-printed box](hardware/enclosure/README.md) (ASA and TPU), inserts, screws, clamps | not priced yet |
