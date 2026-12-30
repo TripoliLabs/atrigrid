@@ -2,18 +2,18 @@
 
 This directory contains the bill of materials for air quality sensor nodes.
 
-## Sensor Node (~$56-65 per unit)
+## Sensor Node (about $65-70 per unit, estimate)
 
 | Component | Part | Cost (USD) |
 |-----------|------|------------|
 | MCU | LILYGO T-Beam V1.2 868MHz | $29-32 |
 | PM Sensor | Plantower PMS7003 | $11.50-12 |
 | Environmental | BME280 Module | $2.50-3 |
-| Solar Panel | 5V 2W USB Solar Panel | $3-5 |
+| Solar Panel | 5 V 5 W USB solar panel (210 × 140 mm) | $3-5 |
 | Battery | Samsung INR18650-30Q 3000mAh | $2.90-3.10 |
-| Charger | TP4056 Type-C + protection | $0.20-0.50 |
-| Enclosure | SZOMK IP67 Waterproof Box | $3-5 |
-| Cable glands | PG7/PG9 glands + misc | $3-5 |
+| 5 V booster | Adafruit MiniBoost 5 V 1 A (the T-Beam charges the cell itself) | see the shopping list |
+| Enclosure | [3D-printed box](../enclosure/README.md), ASA with TPU seals | filament |
+| Fixings | M2 and M3 inserts and screws, two hose clamps, ePTFE vent patch, neutral-cure silicone | not priced yet |
 
 ## Gateway (~$139-180 per unit)
 
