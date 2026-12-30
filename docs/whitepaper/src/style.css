@@ -1,8 +1,10 @@
-@font-face{font-family:Readex;src:url(ReadexPro.ttf);font-weight:160 700}
+@font-face{font-family:Readex;src:url(../../../apps/dashboard/node_modules/@fontsource-variable/readex-pro/files/readex-pro-latin-ext-wght-normal.woff2);font-weight:160 700}
+@font-face{font-family:Readex;src:url(../../../apps/dashboard/node_modules/@fontsource-variable/readex-pro/files/readex-pro-latin-wght-normal.woff2);font-weight:160 700;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Readex;src:url(../../../apps/dashboard/node_modules/@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2);font-weight:160 700;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC}
 :root{--bg:#eef4f8;--surface:#fff;--sunken:#e3ecf2;--ink:#0c2231;--ink2:#3d5566;--ink3:#526b7a;--line:#d3dee6;--brand:#0a6788;--brand2:#63c7e3;--night:#07161f}
 @page{size:A4;margin:22mm 20mm 20mm 20mm;
   @top-left{content:"Atrigrid · White paper";font-family:Readex;font-size:7.5pt;color:#526b7a;font-weight:400}
-  @top-right{content:"Version 1.0 · November 2026";font-family:Readex;font-size:7.5pt;color:#526b7a}
+  @top-right{content:"VERSION";font-family:Readex;font-size:7.5pt;color:#526b7a}
   @bottom-right{content:counter(page);font-family:Readex;font-size:8pt;color:#0a6788;font-weight:560}
   @bottom-left{content:"TripoliLabs · github.com/TripoliLabs/atrigrid";font-family:Readex;font-size:7.5pt;color:#526b7a}}
 @page cover{margin:0;@top-left{content:none}@top-right{content:none}@bottom-right{content:none}@bottom-left{content:none}}
@@ -24,16 +26,24 @@ figcaption b{color:var(--ink)}
 .small{font-size:7.8pt;color:var(--ink3);margin-top:10pt}
 
 /* cover */
-.cover{page:cover;height:297mm;width:210mm;background:var(--night);color:#fff;position:relative;overflow:hidden;padding:20mm 18mm}
-.cv-top{display:flex;align-items:center;gap:10px;font-weight:560;font-size:16pt}
+.cover{page:cover;height:297mm;width:210mm;background:var(--night);color:#fff;position:relative;overflow:hidden}
+.cv-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.cv-shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgb(7 22 31/.45),rgb(7 22 31/0) 16%,rgb(7 22 31/0) 52%,rgb(7 22 31/.88) 74%,rgb(7 22 31/.96))}
+.cv-top{position:absolute;left:18mm;top:18mm;display:flex;align-items:center;gap:10px;font-weight:560;font-size:16pt}
 .cv-top .mark{width:34px;height:34px}
-.cv-top .ar{font-size:15pt;color:var(--brand2);margin-left:6px}
-.cv-lines{position:absolute;left:0;top:40mm;width:92mm;opacity:.5}
-.cover h1{font-weight:560;font-size:34pt;line-height:1.04;letter-spacing:-.03em;margin-top:58mm;max-width:118mm}
-.cv-sub{font-size:11.5pt;line-height:1.5;color:#b0c4d0;max-width:100mm;margin-top:8mm}
-.cv-art{position:absolute;right:-5mm;top:-4mm}
-.cv-meta{position:absolute;left:18mm;bottom:18mm;font-size:9pt;color:#8ca5b3;line-height:1.6}
+.cv-top .ar{font-size:15pt;color:#d6edf5;margin-left:6px}
+.cv-foot{position:absolute;left:18mm;right:18mm;bottom:16mm}
+.cover h1{font-weight:560;font-size:36pt;line-height:1.04;letter-spacing:-.03em;max-width:150mm}
+.cv-sub{font-size:11.5pt;line-height:1.5;color:#dbe9f0;max-width:138mm;margin-top:6mm}
+.cv-meta{font-size:9pt;color:#b0c4d0;line-height:1.6;margin-top:8mm}
 .cv-meta b{color:#fff}
+
+/* the four networks */
+.nets{display:grid;grid-template-columns:1fr 1fr;gap:9pt 10pt;margin:8pt 0 -6pt;break-inside:avoid;break-after:avoid}
+.nets img{width:100%;border-radius:8px;display:block;margin-bottom:4pt}
+.nets b{display:block;font-size:10pt}
+.nets span{display:block;font-size:8pt;line-height:1.4;color:var(--ink2)}
+.tbl td.add{font-weight:340;white-space:normal;vertical-align:middle;padding-left:14pt;border-left:1px solid var(--line)}
 
 /* summary */
 .abstract{background:var(--bg);border-radius:12px;padding:14pt 16pt 6pt;margin-bottom:12pt}
@@ -42,7 +52,8 @@ h2.nonum{margin-top:0}
 .keys div{border-top:2px solid var(--brand);padding-top:6pt}
 .keys b{display:block;font-size:18pt;font-weight:560;color:var(--brand);letter-spacing:-.02em}
 .keys span{font-size:8pt;color:var(--ink2);line-height:1.35;display:block}
-.toc{list-style:none;counter-reset:t}
+.toc{list-style:none;counter-reset:t;columns:2;column-gap:20pt}
+.toc li{break-inside:avoid}
 .toc li{counter-increment:t;display:flex;gap:8pt;padding:4pt 0;border-bottom:1px solid var(--line);font-size:9.5pt}
 .toc li:before{content:counter(t);color:var(--brand);font-weight:560;width:16pt}
 .toc li span{flex:1}.toc li i{font-style:normal;color:var(--ink3)}
@@ -67,6 +78,11 @@ svg.diag{width:100%;height:auto;display:block;font-family:Readex}
 .diag .s{font-size:10px;fill:var(--ink2)}
 .diag .b{font-weight:560;fill:var(--brand2)}
 .diag .nd:not(.dk) .b{fill:var(--brand)}
+.diag .b2{font-weight:560;fill:var(--ink)}
+.diag .nd.pl rect{fill:none;stroke:var(--ink3);stroke-dasharray:4 3}
+.diag .rm{fill:#f4f8fa;stroke:var(--ink3);stroke-width:1}
+.diag .rm.air{fill:none;stroke-dasharray:4 3}
+.diag .pg{font-size:9px;fill:#fff}
 .diag .ar{stroke:var(--brand);stroke-width:1.8;fill:none}
 .diag .ar2{stroke:var(--ink);stroke-width:1.3;fill:none}
 .diag .dash{stroke-dasharray:5 4;stroke-width:1.3}
@@ -108,9 +124,9 @@ ul.pl li:before{content:"";position:absolute;left:0;top:11pt;width:6px;height:6p
 .map{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .map img{display:block;width:100%}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
-.map .mp{font-family:Readex;font-size:28px;font-weight:560;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:8px}
+.map .mp{font-family:Readex;font-size:31px;font-weight:560;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:8px}
 
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16pt}
+.two{break-inside:avoid;display:grid;grid-template-columns:1fr 1fr;gap:16pt}
 ul.ok,ul.todo{list-style:none}
 ul.ok li,ul.todo li{padding:5pt 0 5pt 18pt;border-bottom:1px solid var(--line);position:relative;font-size:9pt}
 ul.ok li:before{content:"";position:absolute;left:2px;top:9pt;width:9px;height:5px;border-left:2px solid #1A7340;border-bottom:2px solid #1A7340;transform:rotate(-45deg)}

@@ -39,9 +39,11 @@ An open grid of solar-powered LoRaWAN sensors across Tripoli, Lebanon, and the o
 
 ## About
 
-This project creates a network of **solar-powered air quality sensors** that transmit data via **LoRaWAN** to provide real-time air quality information for Tripoli and North Lebanon. All data is publicly accessible through open APIs and interactive dashboards.
+Tripoli lacks data on almost everything that shapes daily life: when the electricity is cut, when the water comes, how clean the air is. Atrigrid is **open infrastructure to fill that gap**: long-range radio, a few rooftop gateways and one public platform, built once and shared by many kinds of sensors.
 
-### Why This Matters
+**Air comes first.** Solar-powered boxes measure it street by street and send their readings over **LoRaWAN**. Water, electricity and more follow on the same grid. All data is public, through an open API and a live website. The [white paper](docs/whitepaper/atrigrid-white-paper.pdf) explains the design.
+
+### Why Start With Air
 
 Lebanon faces severe air quality challenges from:
 - Traffic congestion
@@ -53,6 +55,7 @@ Lebanon faces severe air quality challenges from:
 
 ### Our Goals
 
+- Build one shared grid that any kind of sensor can join
 - Measure PM2.5 and PM10 particulate pollution across neighborhoods
 - Identify pollution sources (diesel generators, traffic, dust storms)
 - Provide real-time health advisories to residents
@@ -320,12 +323,11 @@ will be added under `docs/` as the platform matures.
 | LILYGO T-Beam V1.2 868MHz (ESP32 + LoRa + GPS + OLED) | $29-32 |
 | PMS7003 PM sensor (Plantower) | $11.50-12 |
 | BME280 temp/humidity/pressure | $2.50-3 |
-| 5V 2W USB Solar Panel | $3-5 |
+| 5 V 5 W USB solar panel (210 × 140 mm) | $3-5 |
 | Samsung INR18650-30Q 3000mAh Battery | $2.90-3.10 |
-| TP4056 Type-C charging module | $0.20-0.50 |
-| SZOMK IP67 Waterproof Enclosure | $3-5 |
-| Cable glands + wiring | $3-5 |
-| **Total per node** | **~$56-65** |
+| MiniBoost 5 V, plugs and wiring | see the [shopping list](hardware/shopping-list.pdf) |
+| [3D-printed box](hardware/enclosure/README.md) (ASA and TPU), inserts, screws, clamps | not priced yet |
+| **Total per node, estimate** | **~$65-70** |
 
 ### Network Infrastructure
 
