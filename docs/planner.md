@@ -195,8 +195,8 @@ For each node:
    - Too little: less. The answer then says which slower rhythm of readings (every 10,
      15, 30 or 60 minutes) would be enough.
 
-The power figures are **estimates, not measurements**: a 2 W panel of which 65% reaches
-the battery (the TP4056 charger holds the panel off its best voltage; heat; dust), and
+The power figures are **estimates, not measurements**: a 5 W panel of which 65% reaches
+the battery (the T-Beam's charger holds the panel off its best voltage; heat; dust), and
 a node that uses 2.7 Wh a day at a reading every 5 minutes (about 32 J per reading for
 the PMS7003's fan and the ESP32 over 35 seconds, and 4 mW asleep). They live in
 `DEFAULT_POWER` in `apps/dashboard/src/lib/planner/solar.ts`. Measure a real node and

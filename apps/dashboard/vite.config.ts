@@ -157,7 +157,7 @@ export default defineConfig(({ mode }) => {
               handler: 'StaleWhileRevalidate',
               options: { cacheName: 'planner-data', expiration: { maxEntries: 6 } },
             },
-            // The white paper is a 10 MB download, not part of the app.
+            // The white paper is a 4 MB download, not part of the app.
             {
               urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.endsWith('.pdf'),
               handler: 'NetworkOnly',

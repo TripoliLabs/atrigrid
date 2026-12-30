@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Where the sensors go: three rendered scenes (hardware/render/scenes.py) that
+ * Where the sensors go: three rendered scenes (stills from the film's 3D city) that
  * wipe into each other as the page scrolls past a sticky frame. GSAP drives
  * the scrubbed timeline and loads only when the section comes near.
  *
@@ -29,9 +29,9 @@ const srcset = (id: string): string => WIDTHS.map((w) => `${url(id, w)} ${w}w`).
 
 /** `focus` keeps the hardware in frame when a tall screen crops the picture. */
 const PLACES = [
-  { id: 'street', focus: '53% 45%' },
-  { id: 'roof', focus: '82% 62%' },
-  { id: 'balcony', focus: '52% 35%' },
+  { id: 'street', focus: '43% 55%' },
+  { id: 'roof', focus: '20% 55%' },
+  { id: 'wall', focus: '70% 45%' },
 ] as const;
 
 const motion = ref(

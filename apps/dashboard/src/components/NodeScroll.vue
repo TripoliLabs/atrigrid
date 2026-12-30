@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** The sensor box opening into its parts (frames from hardware/render/node.py). */
+/** The sensor box opening into its parts (frames from hardware/render/box.py). */
 import track from '../assets/node/labels.json';
 import { wantsHighRes } from '../composables/useImageQuality';
 import { useLocale } from '../composables/useLocale';
@@ -34,9 +34,9 @@ const FRAMES = wantsHighRes(Math.min(window.innerWidth, 672), 800) ? HIGH : LOW;
   <ExplodeScroll
     :frames="FRAMES"
     :track="track"
-    :sides="{ panel: 'r', boost: 'l', pms: 'l', antenna: 'l', tbeam: 'r', bme: 'r' }"
+    :sides="{ panel: 'r', antenna: 'l', boost: 'l', tbeam: 'r', skirt: 'r', pms: 'l', bme: 'r' }"
     messages="about.node"
-    :steps="['whole', 'top', 'bottom']"
+    :steps="['whole', 'electronics', 'sensors']"
     :title="t('about.hardwareTitle')"
     title-id="hardware-title"
     :aspect="1"
