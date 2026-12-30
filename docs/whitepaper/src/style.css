@@ -37,6 +37,9 @@ figcaption b{color:var(--ink)}
 .cv-sub{font-size:11.5pt;line-height:1.5;color:#dbe9f0;max-width:138mm;margin-top:6mm}
 .cv-meta{font-size:9pt;color:#b0c4d0;line-height:1.6;margin-top:8mm}
 .cv-meta b{color:#fff}
+.cv-lab{position:absolute;right:0;bottom:0;width:52mm;display:block}
+.endlogo{margin-top:14mm;break-inside:avoid}
+.endlogo img{width:56mm;display:block;margin-bottom:4mm}
 
 /* the four networks */
 .nets{display:grid;grid-template-columns:1fr 1fr;gap:9pt 10pt;margin:8pt 0 -6pt;break-inside:avoid;break-after:avoid}

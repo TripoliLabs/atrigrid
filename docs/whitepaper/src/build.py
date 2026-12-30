@@ -247,7 +247,8 @@ cover = f'''<section class="cover"><img class="cv-photo" src="img/cover.jpg"><di
 <div class="cv-foot"><h1>An open data grid for Tripoli</h1>
 <p class="cv-sub">The city lacks data on almost everything that shapes daily life. Atrigrid is the open infrastructure
 to fill that gap, wherever a sensor can. Air comes first. Water, electricity and more follow on the same grid.</p>
-<div class="cv-meta"><b>White paper</b> · Version {VERSION} · {DATE}<br>TripoliLabs · Open source, AGPL-3.0</div></div>
+<div class="cv-meta"><b>White paper</b> · Version {VERSION} · {DATE}<br>Open source, AGPL-3.0</div>
+<img class="cv-lab" src="../../assets/tripolilabs-logo-white.svg" alt="TripoliLabs"></div>
 </section>'''
 
 CHAPTERS = ['The problem: a city without data', 'What we are building', 'Design goals', 'How the grid works',
@@ -588,6 +589,10 @@ points across the city, each one sensing, all of them connected. The project is 
 <li>Telecommunications Regulatory Authority, Lebanon. National Frequency Allocation Table (2008), and specification TRATS013 for short-range devices.</li></ol>
 <p class="small">All pictures in this paper, the cover included, are renders of our own 3D models, not photographs. Prices are estimates
 from November 2026. Power figures are estimates from datasheets until measured.</p>
+<div class="endlogo"><img src="../../assets/tripolilabs-logo.svg" alt="TripoliLabs">
+<p class="small">The logo is the outline of Tripoli, El Mina and Beddaoui, with Qalamoun and the islands off El Mina; the orange
+dot marks the old city. City outline adapted from the CDR cadastre map via UN OCHA COD-AB (CC BY-IGO); islands ©
+OpenStreetMap contributors (ODbL).</p></div>
 </section>'''
 
 css = open('style.css').read().replace('VERSION', f'Version {VERSION} · {DATE.split(" ", 1)[1]}')
