@@ -10,7 +10,8 @@
 #      version of index.html to keep on the phone, so a phone that checks for an
 #      update in the middle of a deploy gets the old worker and the old page, or the
 #      new worker and the new page, never the new list with the old page.
-# Old hashed files stay for 30 days, for tabs opened before a deploy.
+# Hashed files stay for 30 days after the last version that used them, for tabs opened
+# before a deploy.
 #
 # Link previews and search need full addresses, which the build does not know: the
 # page, robots.txt and the sitemap carry a placeholder, filled in here from
@@ -32,10 +33,15 @@ cd "$SRC"
 for f in index.html robots.txt sitemap.xml; do
   if [ -f "$f" ]; then sed -i "s#__SITE_ORIGIN__#$SITE_ORIGIN#g" "$f"; fi
 done
-# Hashed files: a name never changes content, so an existing one is left alone.
+# Hashed files: a name never changes content, so an existing one is not copied again. Its
+# date is renewed: the clean-up below counts 30 days from the last version that used a file.
+# Without that, a file that stays the same for a month is deleted while the page needs it.
 # (Not `cp -rn dir/.`: BusyBox copies nothing with that form.)
 find assets -type f | while read -r f; do
-  [ -e "$DST/$f" ] && continue
+  if [ -e "$DST/$f" ]; then
+    touch "$DST/$f"
+    continue
+  fi
   mkdir -p "$DST/$(dirname "$f")"
   cp "$f" "$DST/$f.next"
   mv -f "$DST/$f.next" "$DST/$f"
@@ -54,4 +60,8 @@ if [ -f sw.js ]; then
 fi
 
 find "$DST/assets" -type f -mtime +30 -delete
+# Never report success for a page whose files are missing.
+find assets -type f | while read -r f; do
+  [ -e "$DST/$f" ] || { echo "missing after publishing: $f" >&2; exit 1; }
+done
 echo "site published ($(find "$DST/assets" -type f | wc -l) hashed files kept)"
