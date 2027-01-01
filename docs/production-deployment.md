@@ -217,7 +217,7 @@ The homepage's film is about 54 MB, so it is not in git and not part of a deploy
 `film/` folder of the website's volume, which deploys never touch, one folder per version:
 
 ```sh
-deploy/scripts/upload-film.sh apps/dashboard/public/film/2027-01 SERVER
+deploy/scripts/upload-film.sh apps/dashboard/public/film/2027-01b SERVER
 ```
 
 Browsers keep a film for a year, so a new cut needs a new folder name. Upload it first, then change
