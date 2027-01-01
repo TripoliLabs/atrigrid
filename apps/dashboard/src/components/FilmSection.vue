@@ -15,7 +15,7 @@ import { useLocale } from '../composables/useLocale';
  * deploy/scripts/upload-film.sh. Browsers keep it for a year, so a new cut needs a new folder.
  * To play it locally, keep a copy in public/film/ (ignored by git).
  */
-const FILM = '/film/2026-12';
+const FILM = '/film/2027-01';
 
 const { t, locale } = useLocale();
 const playing = ref(false);
