@@ -449,7 +449,7 @@ export default {
       title: 'Atrigrid in two minutes',
       lede: 'What the city does not know about itself, and the grid we are building to find out.',
       play: 'Play the film',
-      length: '2:05',
+      length: '2:22',
       label: 'The Atrigrid film, with English captions',
       failed: 'The film did not load. Please try again.',
     },

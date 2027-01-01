@@ -5,7 +5,7 @@
 #   deploy/scripts/upload-film.sh FOLDER SERVER [SSH_KEY]
 #
 # FOLDER holds en-1080.mp4, en-720.mp4, ar-1080.mp4 and ar-720.mp4, and its name is the film's
-# version, e.g. apps/dashboard/public/film/2026-12. Browsers keep a version for a year, so a
+# version, e.g. apps/dashboard/public/film/2027-01. Browsers keep a version for a year, so a
 # changed film needs a new folder name, and the same name in FilmSection.vue.
 set -eu
 SRC=${1:?folder with the film}
